@@ -1,25 +1,28 @@
-#include "bitum/Meta.h"
-#include "bitum/Math.h"
-#include "hlib/Print.h"
+#include "main/main.h"
 
 #include <stdio.h>
+#include <stdlib.h>
 
-class test : public bitum::meta::IMetaclass {
-    BitumProperty(int, m_test);
+#include "main/cmd_args.h"
 
-    public:
-        test() {
-            m_test = 25;
-            m_test = m_test / 5;
-            printf("V = %d\n", (int)m_test);
-        }
-};
+using namespace bitum_ep;
 
 int main(int argc, char** argv) {
-    test meta_test;
+    SCommandArgs data = {0};
+    
+    data.windowTitle = "BITUM";
+    data.moduleName = "default";
 
-    hlib::Print(hlib::OutStream, "Max = ", bitum::math::Max(-1000, 1, 500, 0, 52), "\n");
-    hlib::Print(hlib::OutStream, "Min = ", bitum::math::Min(-1000, 1, 500, 0, 52), "\n");
+    bool cmdParse = ParseCMD(g_optInfo, &data, argc, argv);
 
-    return 0;
+    if(!cmdParse) {
+        printf("ERROR: failed to parce command line options\n");
+        exit(1);
+    }
+
+    if(data.createWindow) {
+        bitum_ep::InitVisualMode( data.windowW, data.windowH, data.windowTitle.String() );
+    }
+
+    
 }

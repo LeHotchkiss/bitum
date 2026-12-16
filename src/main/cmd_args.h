@@ -1,0 +1,105 @@
+#ifndef BITUM_EP_CMD_ARGS_DATA_H
+#define BITUM_EP_CMD_ARGS_DATA_H
+
+#include <stdio.h>
+
+#include "containers/String.h"
+#include "main.h"
+
+struct SCommandArgs {
+    bool createWindow = false;
+    bitum::string_t moduleName, windowTitle;
+
+    unsigned windowW = 800, windowH = 600;
+};
+
+static bitum_ep::SOptionInfo g_optInfo[] = {
+    {
+        "-v", "--version",
+        bitum_ep::ARG_NONE,
+        "Print version info",
+
+        [](void*, int, float, const char*) {
+            printf("Bitum EP v%d.%d%s", 
+                   bitum_ep::VERSION.major, bitum_ep::VERSION.minor, bitum_ep::VERSION.devel ? " (DEV)\n" : "\n");
+
+            return true;
+        }
+    },
+
+    {
+        "-g", "--graphic",
+        bitum_ep::ARG_NONE,
+        "Create a window and initialize graphics systems",
+
+        [](void* state, int, float, const char*) {
+            SCommandArgs* data = (SCommandArgs*)state;
+            data->createWindow = true;
+            return true;
+        }
+    },
+
+    {
+        "-m", "--module",
+        bitum_ep::ARG_STRING,
+        "Select which bitum module to load. You only specify the name w/o path and file extension",
+
+        [](void* state, int, float, const char* sarg) {
+            SCommandArgs* data = (SCommandArgs*)state;
+            data->moduleName = sarg;
+            return true;
+        }
+    },
+
+    {
+        "#", "--width",
+        bitum_ep::ARG_NUMBER,
+        "Set window width. Only makes sence if graphical mode is enabled",
+
+        [](void* state, int iarg, float, const char*) {
+            SCommandArgs* data = (SCommandArgs*)state;
+            
+            if(iarg < 0) {
+                printf("ERROR: window dimensions can`t be negative\n");
+                return false;
+            }
+
+            data->windowW = iarg;
+            return true;
+        }
+    },
+
+    {
+        "#", "--height",
+        bitum_ep::ARG_NUMBER,
+        "Set window height",
+
+        [](void* state, int iarg, float, const char*) {
+            SCommandArgs* data = (SCommandArgs*)state;
+            
+            if(iarg < 0) {
+                printf("ERROR: window dimensions can`t be negative\n");
+                return false;
+            }
+
+            data->windowH = iarg;
+            return true;
+        },
+    },
+
+    {
+        "#", "--title",
+        bitum_ep::ARG_STRING,
+        "Set window title",
+
+        [](void* state, int, float, const char* sarg) {
+            SCommandArgs* data = (SCommandArgs*)state;
+            data->windowTitle = sarg;
+            return true;
+        },
+    },
+
+    {NULL}
+};
+
+#endif

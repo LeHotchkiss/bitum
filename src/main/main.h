@@ -1,0 +1,53 @@
+#ifndef BITUM_EP_HEAD_H
+#define BITUM_EP_HEAD_H
+
+#include <stddef.h>
+
+namespace bitum_ep {
+    /* Misc */
+
+    constexpr struct {
+        int     major = 0;
+        int     minor = 1;
+        bool    devel = true;
+    } VERSION;
+
+    enum {
+        CODE_OK = 0,
+        CODE_BAD_CMD,
+        CODE_GL_FAILURE,
+        CODE_GLFW_FAILURE
+    };
+
+    /* CMD arguments parsing */
+
+    typedef bool (*fp_opt_hook_t)(void*, int, float, const char*);
+
+    enum {
+        ARG_NONE,
+        ARG_NUMBER,
+        ARG_STRING
+    };
+
+    struct SOptionInfo {
+        const char *shortName = "#", *longName = "#";
+        int argType = ARG_NONE;
+        const char* about = "blank";
+
+        fp_opt_hook_t hook = [](void*, int, float, const char*){ return false; };
+    };
+
+    bool ParseCMD(SOptionInfo* opts, void* info, int argc, char** argv);
+
+    /* Window management */
+
+    bool InitVisualMode(int w, int h, const char* title);
+
+    /* Module loading */
+
+    
+
+    bool LoadModule(const char* name);
+}
+
+#endif
