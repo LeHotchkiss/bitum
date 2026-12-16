@@ -47,28 +47,6 @@ targets {
 
         out "static/libglad.a"
     }
-    
-    glfw {
-        concat "cbb.base"
-
-        compiler "gcc"
-
-        class "static"
-
-        source [
-            "glfw/src/*.c"
-        ]
-
-        includes [
-            "glad/include" "glad/src"
-        ]
-
-        cc_args [
-            "-DGLFW_BUILD_X11"
-        ]
-
-        out "static/libglfw.a"
-    }
 
     library {
         concat "cbb.base"
@@ -110,18 +88,18 @@ targets {
             "cml-lang/hotchlib"
         ]
 
-        cc_args ["-std=c++17" "-fno-exceptions"]
+        cc_args ["-std=c++17" "-fno-exceptions" "-fno-rtti"]
 
         out "game/bin/libbitum.so"
     }
 
+    # engine entry point
     main {
         concat "cbb.base"
 
         depends [
             "library"
             "glad"
-            "glfw"
         ]
 
         source [
@@ -131,6 +109,8 @@ targets {
         includes [
             "src/glad"
             "glad/include"
+            "glfw/include"
+            "glfw/src"
 
             "." "src/main" "src"
             "include" "include/bitum"
@@ -140,6 +120,7 @@ targets {
         ]
 
         ld_args ["-Wl,-rpath,'$ORIGIN/bin'"]
+        ld_args ["-lglfw"]
         
         link [
             "libhotch.so"
@@ -149,10 +130,9 @@ targets {
             "liblua.so"
 
             "libglad.a"
-            "libglfw.a"
         ]
 
-        cc_args ["-std=c++17" "-fno-exceptions"]
+        cc_args ["-std=c++17" "-fno-exceptions" "-fno-rtti"]
 
         exec {
             init [
