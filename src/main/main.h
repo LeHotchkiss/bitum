@@ -45,8 +45,6 @@ namespace bitum_ep {
 
     /* Module loading */
 
-    
-
     bool LoadModule(const char* name);
 }
 

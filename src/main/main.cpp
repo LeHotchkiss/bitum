@@ -16,12 +16,12 @@ int main(int argc, char** argv) {
     bool cmdParse = ParseCMD(g_optInfo, &data, argc, argv);
 
     if(!cmdParse) {
-        printf("ERROR: failed to parce command line options\n");
+        printf("ERROR: failed to parse command line options\n");
         exit(1);
     }
 
     if(data.createWindow) {
-        bitum_ep::InitVisualMode( data.windowW, data.windowH, data.windowTitle.String() );
+        InitVisualMode( data.windowW, data.windowH, data.windowTitle.String() );
     }
 
     

@@ -1,0 +1,61 @@
+version 100
+
+cbb {
+    base {
+        depends []          # project-local dependencies
+        depends_ex []       # external dependencies
+
+        class "exe"
+
+        includes [ ]
+        source [ ]
+        lib [ ]
+
+        link [ ]
+        link_shared [ ]
+
+        compiler "g++"
+
+        cc_args [ ]
+        ld_args [ ]
+
+        out "test"
+    }
+}
+
+glfw_base {
+	concat "cbb.base"
+	
+	source [
+		"src/glfw/*.c"
+	]
+	
+	includes [
+		"src/glfw"
+	]
+	
+	cc_args [
+		"-O2"
+		"-DGLFW_BUILD_X11"
+		"-D_GLFW_X11"
+		"-std=c99" "-Wall"
+	]
+}
+
+targets {
+	release_shared {
+		cc_args [
+			"-D_GLFW_BUILD_DLL"
+		]
+		
+		class "shared"
+		out "libglfw.so"
+	}
+	
+	release_static {
+		#cc_args []
+	
+		class "static"
+		out "libglfw.a"
+	}
+}

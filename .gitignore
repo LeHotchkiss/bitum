@@ -1,7 +1,7 @@
-game/bin/*
-game/cbsv
 game/assets/*
-.obj/*
 .cbb/*
 game/bitum
 static/*
+*.a
+*.so
+bitum.geany

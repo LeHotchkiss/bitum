@@ -21,14 +21,117 @@ cbb {
 
         out "test"
     }
+}
 
-    debug {
-        cc_args ["-g3"]
-    }
+library_base {
+	concat "cbb.base"
 
-    release {
-        cc_args ["-O2"]
-    }
+	class "static"
+	
+	depends_ex [
+		{
+			path "flac/default.cml"
+			target "static"
+		}
+
+		{
+			path "src/lua/default.cml"
+			target "static"
+		}
+		
+		{
+			path "src/glfw/default.cml"
+			target "release_static"
+		}
+	]
+
+	includes [
+		"." "src"
+		"cml-lang" "cml-lang/include"
+		"cml-lang/hotchlib/include"
+		"include/bitum" "include"
+		"flac/include" "flac/src/libFLAC/include"
+	]
+
+	source [
+		"src/engine/*.cpp"
+		"src/ui/*.cpp"
+	]
+
+	lib [
+		"cml-lang"
+		"cml-lang/hotchlib"
+		"src/lua" "flac"
+		"src/glad" "src/glfw"
+	]
+
+	cc_args ["-std=c++17" "-fno-exceptions" "-fno-rtti"]
+
+	out "libbitum.a"
+}
+
+main_base {
+	concat "cbb.base"
+
+	depends [
+		"glad"
+	]
+
+	source [
+		"src/main/*.cpp"
+	]
+	
+	includes [
+		"src/glad"
+		"glad/include"
+		"glfw/include"
+		"glfw/src"
+
+		"." "src/main" "src"
+		"include" "include/bitum"
+		"cml-lang/hotchlib/include"
+		"cml-lang/hotchlib/include/hlib"
+		"cml-lang/hotchlib/src"
+	]
+
+	ld_args ["-Wl,-rpath,'$ORIGIN'"]
+	ld_args ["-lglfw"]
+	
+	link [
+		"libbitum.a"
+		"libhotch.a"
+		"libglad.a"
+		"libflac.a"
+		"liblua.a"
+		"libcml.a"
+	]
+
+	cc_args ["-std=c++17" "-fno-exceptions" "-fno-rtti"]
+
+	exec {
+		init [
+			{
+				command "move"
+				args ["cml-lang/libcml.so" "game/bin/libcml.so"]
+			}
+
+			{
+				command "move"
+				args ["cml-lang/hotchlib/libhotch.so" "game/bin/libhotch.so"]
+			}
+		]
+	}
+
+	lib [
+		"game"
+		"src/lua"
+		"flac"
+		"cml-lang"
+		"cml-lang/hotchlib"
+		"src/glad" "."
+	]
+
+	out "game/bitum"
 }
 
 targets {
@@ -45,124 +148,55 @@ targets {
 
         cc_args ["-O2"]
 
-        out "static/libglad.a"
+        out "src/glad/libglad.a"
     }
 
-    library {
-        concat "cbb.base"
+    release_library {
+        concat "library_base"
 
         depends_ex [
             {
-                path "cml-lang/cml_lang.cml"
-                target "shared"
-            }
-
-            {
-                path "flac/default.cml"
-                target "shared"
-            }
-
-            {
-                path "src/lua/default.cml"
-                target "shared"
+                path "cml-lang/default.cml"
+                target "release_static"
             }
         ]
-
-        class "shared"
-
-        includes [
-            "." "src"
-            "cml-lang" "cml-lang/include"
-            "cml-lang/hotchlib/include"
-            "include/bitum" "include"
-            "flac/include" "flac/src/libFLAC/include"
-        ]
-
-        source [
-            "src/engine/*.cpp"
-            "src/ui/*.cpp"
-        ]
-
-        lib [
-            "cml-lang"
-            "cml-lang/hotchlib"
-        ]
-
-        cc_args ["-std=c++17" "-fno-exceptions" "-fno-rtti"]
-
-        out "game/bin/libbitum.so"
+        
+        cc_args ["-O2"]
+    }
+    
+    debug_library {
+		concat "library_base"
+		
+		depends_ex [
+			{
+				path "cml-lang/default.cml"
+				target "debug_static"
+			}
+		]
+		
+		cc_args ["-fsanitize=address" "-g3"]
     }
 
     # engine entry point
-    main {
-        concat "cbb.base"
-
+    release_main {
+        concat "main_base"
+        
         depends [
-            "library"
-            "glad"
-        ]
-
-        source [
-            "src/main/*.cpp"
+			"release_library"
         ]
         
-        includes [
-            "src/glad"
-            "glad/include"
-            "glfw/include"
-            "glfw/src"
-
-            "." "src/main" "src"
-            "include" "include/bitum"
-            "cml-lang/hotchlib/include"
-            "cml-lang/hotchlib/include/hlib"
-            "cml-lang/hotchlib/src"
-        ]
-
-        ld_args ["-Wl,-rpath,'$ORIGIN/bin'"]
-        ld_args ["-lglfw"]
-        
-        link [
-            "libhotch.so"
-            "libcml.so"
-            "libflac.so"
-            "libbitum.so"
-            "liblua.so"
-
-            "libglad.a"
-        ]
-
-        cc_args ["-std=c++17" "-fno-exceptions" "-fno-rtti"]
-
-        exec {
-            init [
-                {
-                    command "move"
-                    args ["cml-lang/libcml.so" "game/bin/libcml.so"]
-                }
-
-                {
-                    command "move"
-                    args ["cml-lang/hotchlib/libhotch.so" "game/bin/libhotch.so"]
-                }
-
-                {
-                    command "move"
-                    args ["flac/libflac.so" "game/bin/libflac.so"]
-                }
-
-                {
-                    command "move"
-                    args ["src/lua/liblua.so" "game/bin/liblua.so"]
-                }
-            ]
-        }
-
-        lib [
-            "game/bin"
-            "static"
-        ]
-
-        out "game/bitum"
+        cc_args ["-O2"]
+        ld_args ["-static" "-static-libstdc++"]
+    }
+    
+    debug_main {
+		concat "main_base"
+		
+		depends [
+			"debug_library"
+		]
+		
+		cc_args ["-fsanitize=address" "-g3"]
+		ld_args ["-fsanitize=address"]
     }
 }
