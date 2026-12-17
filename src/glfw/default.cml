@@ -27,23 +27,41 @@ glfw_base {
 	concat "cbb.base"
 	
 	source [
-		"src/glfw/*.c"
+		"*.c"
 	]
 	
 	includes [
-		"src/glfw"
+		"."
 	]
 	
+	compiler "gcc"
+	
 	cc_args [
+		"-std=c99" "-Wall"
 		"-O2"
+	]
+}
+
+unix {
+	cc_args [
 		"-DGLFW_BUILD_X11"
 		"-D_GLFW_X11"
-		"-std=c99" "-Wall"
+		"-D_DEFAULT_SOURCE"
+	]
+}
+
+windows {
+	cc_args [
+		"-DGLFW_BUILD_WIN32"
+		"-D_GLFW_WIN32"
 	]
 }
 
 targets {
 	release_shared {
+		concat "glfw_base"
+		concat "unix"
+	
 		cc_args [
 			"-D_GLFW_BUILD_DLL"
 		]
@@ -53,7 +71,8 @@ targets {
 	}
 	
 	release_static {
-		#cc_args []
+		concat "glfw_base"
+		concat "unix"
 	
 		class "static"
 		out "libglfw.a"

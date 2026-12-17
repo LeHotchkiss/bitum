@@ -575,8 +575,11 @@ GLFWAPI int glfwGetInputMode(GLFWwindow* handle, int mode)
             return window->lockKeyMods;
         case GLFW_RAW_MOUSE_MOTION:
             return window->rawMouseMotion;
-        case GLFW_UNLIMITED_MOUSE_BUTTONS:
-            return window->disableMouseButtonLimit;
+        
+        #if defined(GLFW_UNLIMITED_MOUSE_BUTTONS)
+			case GLFW_UNLIMITED_MOUSE_BUTTONS:
+				return window->disableMouseButtonLimit;
+        #endif
     }
 
     _glfwInputError(GLFW_INVALID_ENUM, "Invalid input mode 0x%08X", mode);
@@ -685,11 +688,13 @@ GLFWAPI void glfwSetInputMode(GLFWwindow* handle, int mode, int value)
             return;
         }
 
-        case GLFW_UNLIMITED_MOUSE_BUTTONS:
-        {
-            window->disableMouseButtonLimit = value ? GLFW_TRUE : GLFW_FALSE;
-            return;
-        }
+		#if defined(GLFW_UNLIMITED_MOUSE_BUTTONS)
+			case GLFW_UNLIMITED_MOUSE_BUTTONS:
+			{
+				window->disableMouseButtonLimit = value ? GLFW_TRUE : GLFW_FALSE;
+				return;
+			}
+        #endif
     }
 
     _glfwInputError(GLFW_INVALID_ENUM, "Invalid input mode 0x%08X", mode);

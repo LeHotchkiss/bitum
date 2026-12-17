@@ -23,14 +23,14 @@ void hook_glfwError(int code, const char* desc) {
 }
 
 namespace bitum_ep {
-    bool InitVisualMode(int w, int h, const char* title) {
+    bool InitVisualMode(int w, int h, const char* title, bool fullscreen) {
         int code = glfwInit();
 
         if(!code) {
             const char* errorText;
             int err = glfwGetError(&errorText);
 
-            printf("ERROR: GLWF inititalization failed with code %d:\n%s\n", err, errorText);
+            printf("ERROR: GLFW inititalization failed with code %d:\n%s\n", err, errorText);
             exit(CODE_GLFW_FAILURE);
         }
 
@@ -39,9 +39,27 @@ namespace bitum_ep {
         glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
         glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 0);
         glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-
-        g_glfw_state.window = glfwCreateWindow(w, h, title, NULL, NULL);
-        assert(g_glfw_state.window != NULL);
+        
+        GLFWmonitor* monitor = NULL;
+        
+        if(fullscreen) {
+			monitor = glfwGetPrimaryMonitor();
+			const GLFWvidmode* vmode = glfwGetVideoMode(monitor);
+			
+			w = vmode->width;
+			h = vmode->height;
+		}
+		
+		GLFWwindow* wnd = glfwCreateWindow(w, h, title, monitor, NULL);
+		
+		if(wnd == NULL) {
+			const char* errorText;
+            int err = glfwGetError(&errorText);
+			printf("Failed to create window: %s\n", errorText);
+		}
+		
+		g_glfw_state.window = wnd;
+        
         glfwMakeContextCurrent(g_glfw_state.window);
 
         code = gladLoadGLLoader((GLADloadproc)glfwGetProcAddress);

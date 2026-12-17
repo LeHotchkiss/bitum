@@ -21,8 +21,6 @@ int main(int argc, char** argv) {
     }
 
     if(data.createWindow) {
-        InitVisualMode( data.windowW, data.windowH, data.windowTitle.String() );
+        InitVisualMode( data.windowW, data.windowH, data.windowTitle.String(), data.fullscreen);
     }
-
-    
 }

@@ -62,7 +62,6 @@ library_base {
 		"cml-lang"
 		"cml-lang/hotchlib"
 		"src/lua" "flac"
-		"src/glad" "src/glfw"
 	]
 
 	cc_args ["-std=c++17" "-fno-exceptions" "-fno-rtti"]
@@ -95,15 +94,12 @@ main_base {
 	]
 
 	ld_args ["-Wl,-rpath,'$ORIGIN'"]
-	ld_args ["-lglfw"]
 	
 	link [
-		"libbitum.a"
-		"libhotch.a"
-		"libglad.a"
-		"libflac.a"
-		"liblua.a"
-		"libcml.a"
+		"libbitum.a"	"libhotch.a"
+		"libglad.a"		"libflac.a"
+		"liblua.a"		"libcml.a"
+		"libglfw.a"
 	]
 
 	cc_args ["-std=c++17" "-fno-exceptions" "-fno-rtti"]
@@ -123,12 +119,11 @@ main_base {
 	}
 
 	lib [
-		"game"
-		"src/lua"
-		"flac"
-		"cml-lang"
+		"game"		"src/lua"
+		"flac"		"cml-lang"
+		"src/glad"	"src/glfw"
 		"cml-lang/hotchlib"
-		"src/glad" "."
+		"."
 	]
 
 	out "game/bitum"
@@ -186,7 +181,6 @@ targets {
         ]
         
         cc_args ["-O2"]
-        ld_args ["-static" "-static-libstdc++"]
     }
     
     debug_main {

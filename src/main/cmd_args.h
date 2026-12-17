@@ -8,6 +8,7 @@
 
 struct SCommandArgs {
     bool createWindow = false;
+    bool fullscreen = false;
     bitum::string_t moduleName, windowTitle;
 
     unsigned windowW = 800, windowH = 600;
@@ -52,7 +53,7 @@ static bitum_ep::SOptionInfo g_optInfo[] = {
     },
 
     {
-        "#", "--width",
+        "", "--width",
         bitum_ep::ARG_NUMBER,
         "Set window width. Only makes sence if graphical mode is enabled",
 
@@ -70,7 +71,7 @@ static bitum_ep::SOptionInfo g_optInfo[] = {
     },
 
     {
-        "#", "--height",
+        "", "--height",
         bitum_ep::ARG_NUMBER,
         "Set window height",
 
@@ -88,7 +89,7 @@ static bitum_ep::SOptionInfo g_optInfo[] = {
     },
 
     {
-        "#", "--title",
+        "", "--title",
         bitum_ep::ARG_STRING,
         "Set window title",
 
@@ -98,6 +99,18 @@ static bitum_ep::SOptionInfo g_optInfo[] = {
             return true;
         },
     },
+    
+    {
+		"", "--fullscreen",
+		bitum_ep::ARG_NONE,
+		"Enable fullscreen mode",
+		
+		[](void* state, int, float, const char*) {
+			SCommandArgs* data = (SCommandArgs*)state;
+			data->fullscreen = true;
+			return true;
+		}
+	},
 
     {NULL}
 };

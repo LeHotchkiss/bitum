@@ -3,6 +3,8 @@
 
 #include <stddef.h>
 
+#include "containers/String.h"
+
 namespace bitum_ep {
     /* Misc */
 
@@ -18,6 +20,9 @@ namespace bitum_ep {
         CODE_GL_FAILURE,
         CODE_GLFW_FAILURE
     };
+    
+    extern struct ep_state_t {
+	} g_epState;
 
     /* CMD arguments parsing */
 
@@ -41,7 +46,7 @@ namespace bitum_ep {
 
     /* Window management */
 
-    bool InitVisualMode(int w, int h, const char* title);
+    bool InitVisualMode(int w, int h, const char* title, bool fullscreen);
 
     /* Module loading */
 
