@@ -6,6 +6,7 @@
 #include "containers/String.h"
 #include "glad/glad.h"
 
+// Shader pipes
 namespace bitum::render {	
 	/*
 		A handle for a Bitum rendering pipeline. Pipeline #0 is an
@@ -44,6 +45,20 @@ namespace bitum::render {
 	
 	inline bool SetActivePipeline(pipe_t idx);
 	inline pipe_t GetActivePipeline();
+}
+
+// Texture
+namespace bitum::render {
+	using texture_t = size_t;
+	
+	class CTexture {
+		GLuint m_id = 0;
+		
+		public:
+			
+	};
+	
+	texture_t UploadTexture(const uint8_t* data, uint32_t w, uint32_t h, unsigned channels);
 }
 
 #endif

@@ -104,20 +104,6 @@ main_base {
 
 	cc_args ["-std=c++17" "-fno-exceptions" "-fno-rtti"]
 
-	exec {
-		init [
-			{
-				command "move"
-				args ["cml-lang/libcml.so" "game/bin/libcml.so"]
-			}
-
-			{
-				command "move"
-				args ["cml-lang/hotchlib/libhotch.so" "game/bin/libhotch.so"]
-			}
-		]
-	}
-
 	lib [
 		"game"		"src/lua"
 		"flac"		"cml-lang"
