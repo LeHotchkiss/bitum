@@ -3,44 +3,60 @@
 #include "containers/Table.h"
 #include "containers/String.h"
 
+using namespace gl;
+
 namespace bitum::render {
-	GLuint CPipeline::CompileShader(GLuint type, const char* src) {
-		GLuint idx = glCreateShader(type);
+	/*
+		A complete shading pipeline
+	*/
+	class CPipeline {		
+		UInt m_index = 0;
+		CString m_error;
 		
-		if(idx == 0) { m_error = "Failed to create shader object"; return 0; }
-		
-		glShaderSource(idx, 1, &src, NULL);
-		glCompileShader(idx);
-		
-		GLint compiled;
-		glGetShaderiv(idx, GL_COMPILE_STATUS, &compiled);
-		
-		if(!compiled) {
-			int msgLength;
-			glGetShaderiv(idx, GL_INFO_LOG_LENGTH, &msgLength);
-			m_error.Resize(msgLength);
+		GLuint CompileShader(UInt type, const char* src) {
+			UInt idx = glCreateShader(type);
 			
-			glGetShaderInfoLog(idx, msgLength, &msgLength, m_error.Pointer());
-			glDeleteShader(idx);
+			if(idx == 0) { m_error = "Failed to create shader object"; return 0; }
 			
-			return 0;
+			glShaderSource(idx, 1, &src, NULL);
+			glCompileShader(idx);
+			
+			Int compiled;
+			glGetShaderiv(idx, GL_COMPILE_STATUS, &compiled);
+			
+			if(!compiled) {
+				int msgLength;
+				glGetShaderiv(idx, GL_INFO_LOG_LENGTH, &msgLength);
+				m_error.Resize(msgLength);
+				
+				glGetShaderInfoLog(idx, msgLength, &msgLength, m_error.Pointer());
+				glDeleteShader(idx);
+				
+				return 0;
+			}
+			
+			return idx;
 		}
 		
-		return idx;
-	}
-	
-	const char* CPipeline::GetError() {
-		return m_error.String();
-	}
-	
-	bool CPipeline::LoadShaders(const char* vtx, const char* frag, const char* geom) {
-		if(m_index != 0) {
-			glDeleteProgram(m_index);
-			m_index = 0;
-		}
-		
-		return true;
-	}
+		public:
+			CPipeline() = default;
+			~CPipeline();
+			
+			bool LoadShaders(const char* vtx, const char* frag, const char* geom = NULL) {
+				if(m_index != 0) {
+					glDeleteProgram(m_index);
+					m_index = 0;
+				}
+				
+				return true;
+			}
+			
+			void Apply();
+			
+			const char* GetError() {
+				return m_error.String();
+			}
+	};
 }
 
 namespace bitum::render {

@@ -3,8 +3,38 @@
 
 #include <stddef.h>
 
+#include "bitum/Vector.h"
 #include "containers/String.h"
-#include "glad/glad.h"
+
+namespace gl {
+	#include "glad/glad.h"
+	
+	using Byte = GLbyte;
+	using UByte = GLubyte;
+	
+	using Short = GLshort;
+	using UShort = GLushort;
+	
+	using Int = GLint;
+	using UInt = GLuint;
+	
+	using Int64 = GLint64;
+	using UInt64 = GLuint64;
+	
+	using Float = GLfloat;
+	using Double = GLdouble;
+}
+
+namespace bitum::render {
+	using GLVec2f = bitum::CVector<gl::Float, 2>;
+	using GLVec2i = bitum::CVector<gl::Int, 2>;
+	
+	using GLVec3f = bitum::CVector<gl::Float, 3>;
+	using GLVec3i = bitum::CVector<gl::Int, 3>;
+	
+	using GLVec4f = bitum::CVector<gl::Float, 4>;
+	using GLVec4i = bitum::CVector<gl::Int, 4>;
+}
 
 // Shader pipes
 namespace bitum::render {	
@@ -13,25 +43,6 @@ namespace bitum::render {
 		engine fallback and is used as a error value.
 	*/
 	using pipe_t = size_t;
-	
-	/*
-		A complete shading pipeline
-	*/
-	class CPipeline {		
-		GLuint m_index = 0;
-		CString m_error;
-		
-		GLuint CompileShader(GLuint type, const char* src);
-		
-		public:
-			CPipeline() = default;
-			~CPipeline();
-			
-			bool LoadShaders(const char* vtx, const char* frag, const char* geom = NULL);
-			void Apply();
-			
-			const char* GetError();
-	};
 	
 	/*
 		Register a named pipeline and get it`s handle
@@ -51,14 +62,7 @@ namespace bitum::render {
 namespace bitum::render {
 	using texture_t = size_t;
 	
-	class CTexture {
-		GLuint m_id = 0;
-		
-		public:
-			
-	};
-	
-	texture_t UploadTexture(const uint8_t* data, uint32_t w, uint32_t h, unsigned channels);
+	texture_t UploadTexture(const gl::Byte* data, gl::Int w, gl::Int h, gl::Int channels);
 }
 
 #endif

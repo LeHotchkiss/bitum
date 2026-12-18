@@ -31,7 +31,7 @@ static bitum_ep::SOptionInfo g_optInfo[] = {
     {
         "-c", "--console",
         bitum_ep::ARG_NONE,
-        "Run in the terminal mode, do not create a window",
+        "Run in the terminal mode",
 
         [](void* state, int, float, const char*) {
             SCommandArgs* data = (SCommandArgs*)state;
