@@ -1,0 +1,52 @@
+version 100
+
+sdk_base {
+	concat "cbb.base"
+	
+	includes [
+		"include" "cml-lang/include"
+		"cml-lang/hotchlib/include"
+		"cml-lang/hotchlib/src"
+	]
+	
+	link [
+		"libbitum.a" "libhotch.a"
+	]
+	
+	lib [
+		"." "cml-lang/hotchlib"
+	]
+	
+	class "exe"
+}
+
+sdk_debug {
+	concat "sdk_base"
+	
+	depends [
+		"debug_library"
+	]
+	
+	cc_args ["-g3" "-sanitize=address"]
+	ld_args ["-sanitize=address"]
+}
+
+sdk_release {
+	concat "sdk_base"
+	
+	depends_ex [
+		"release_library"
+	]
+	
+	cc_args ["-O2"]
+}
+
+targets {
+	release_biftool {
+		concat "sdk_release"
+		
+		source ["btbif.cpp"]
+		
+		out "game/bin/biftool"
+	}
+}

@@ -158,7 +158,6 @@ targets {
 		cc_args ["-fsanitize=address" "-g3"]
     }
 
-    # engine entry point
     release_main {
         concat "main_base"
         
@@ -180,3 +179,5 @@ targets {
 		ld_args ["-fsanitize=address"]
     }
 }
+
+include "src/sdk/sdk.cml"
