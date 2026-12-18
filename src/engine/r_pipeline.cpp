@@ -53,10 +53,8 @@ namespace bitum::render {
 		CPipeline pipe;
 		bool result = pipe.LoadShaders(vtx, frag, geom);
 		if(!result) {
-			// error!
+			return 0;
 		}
-		
-		
 	}
 	
 	pipe_t GetPipelineIndex(const char* name) {

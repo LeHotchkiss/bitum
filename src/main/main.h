@@ -18,7 +18,8 @@ namespace bitum_ep {
         CODE_OK = 0,
         CODE_BAD_CMD,
         CODE_GL_FAILURE,
-        CODE_GLFW_FAILURE
+        CODE_GLFW_FAILURE,
+        CODE_LOGGER_DOWN
     };
     
     extern struct ep_state_t {

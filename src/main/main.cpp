@@ -10,8 +10,9 @@ using namespace bitum_ep;
 int main(int argc, char** argv) {
     SCommandArgs data = {0};
     
-    data.windowTitle = "BITUM";
-    data.moduleName = "default";
+    data.createWindow 	= true;
+    data.windowTitle 	= "BITUM";
+    data.moduleName 	= "default";
 
     bool cmdParse = ParseCMD(g_optInfo, &data, argc, argv);
 

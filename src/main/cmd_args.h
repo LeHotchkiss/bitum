@@ -29,13 +29,13 @@ static bitum_ep::SOptionInfo g_optInfo[] = {
     },
 
     {
-        "-g", "--graphic",
+        "-c", "--console",
         bitum_ep::ARG_NONE,
-        "Create a window and initialize graphics systems",
+        "Run in the terminal mode, do not create a window",
 
         [](void* state, int, float, const char*) {
             SCommandArgs* data = (SCommandArgs*)state;
-            data->createWindow = true;
+            data->createWindow = false;
             return true;
         }
     },
@@ -79,7 +79,7 @@ static bitum_ep::SOptionInfo g_optInfo[] = {
             SCommandArgs* data = (SCommandArgs*)state;
             
             if(iarg < 0) {
-                printf("ERROR: window dimensions can`t be negative\n");
+                fprintf(stderr, "ERROR: window dimensions can`t be negative\n");
                 return false;
             }
 
@@ -107,6 +107,7 @@ static bitum_ep::SOptionInfo g_optInfo[] = {
 		
 		[](void* state, int, float, const char*) {
 			SCommandArgs* data = (SCommandArgs*)state;
+			
 			data->fullscreen = true;
 			return true;
 		}
