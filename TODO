@@ -1,0 +1,4 @@
+[ ] Extract CMD parsing from entry point, make it fancier and integrate it into hotchlib
+[ ] Debug the Image format, add ImageAtlas, add some image manipulation
+[ ] Implement loading shaders automatically on startup
+[ ] Implement the module API
