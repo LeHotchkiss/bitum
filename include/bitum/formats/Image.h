@@ -21,7 +21,7 @@ namespace bitum::assets {
 	using texdim_t = uint16_t;
 	
 	/*
-		A *.bif image file format
+		A *.btf image file format
 	*/
 	class CImage : public IFileFormat {		
 		enum {
@@ -50,6 +50,7 @@ namespace bitum::assets {
 		public:
 			CImage() = default;
 			CImage(const char* data, texdim_t w, texdim_t h, unsigned channels);
+			CImage(texdim_t w, texdim_t h, unsigned channels);
 			
 			unsigned LoadFromFile(const char* path) override;
 			unsigned WriteToFile(const char* path, int compr) const override;
@@ -57,6 +58,8 @@ namespace bitum::assets {
 			
 			const char* Name() const override;
 			const char* Extension() const override;
+			
+			void SetData(const char* data, texdim_t w, texdim_t h, unsigned channels);
 			
 			const char* Data() const;
 			char* Data();

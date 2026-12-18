@@ -40,7 +40,7 @@ namespace bitum::render {
 		
 		public:
 			CPipeline() = default;
-			~CPipeline();
+			~CPipeline() = default;
 			
 			bool LoadShaders(const char* vtx, const char* frag, const char* geom = NULL) {
 				if(m_index != 0) {
@@ -56,6 +56,8 @@ namespace bitum::render {
 			const char* GetError() {
 				return m_error.String();
 			}
+			
+			
 	};
 }
 
@@ -71,6 +73,9 @@ namespace bitum::render {
 		if(!result) {
 			return 0;
 		}
+		
+		size_t index = g_pipelineHandler.reg.Insert(name, pipe);
+		return (pipe_t)index;
 	}
 	
 	pipe_t GetPipelineIndex(const char* name) {

@@ -4,8 +4,8 @@
 #include "hlib/Filesystem.h"
 
 namespace bitum {
-	inline hlib::IFile* FileOpen(const char*, int);
-	inline void FileClose(hlib::IFile*);
+	hlib::IFile* FileOpen(const char*, int);
+	void FileClose(hlib::IFile*);
 }
 
 #endif

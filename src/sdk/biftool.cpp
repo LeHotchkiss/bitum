@@ -1,3 +1,0 @@
-// Bitum image tool
-
-

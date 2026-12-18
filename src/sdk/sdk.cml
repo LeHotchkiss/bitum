@@ -7,6 +7,8 @@ sdk_base {
 		"include" "cml-lang/include"
 		"cml-lang/hotchlib/include"
 		"cml-lang/hotchlib/src"
+		
+		"include/bitum" "."
 	]
 	
 	link [
@@ -27,14 +29,14 @@ sdk_debug {
 		"debug_library"
 	]
 	
-	cc_args ["-g3" "-sanitize=address"]
-	ld_args ["-sanitize=address"]
+	cc_args ["-g3" "-fsanitize=address"]
+	ld_args ["-fsanitize=address"]
 }
 
 sdk_release {
 	concat "sdk_base"
 	
-	depends_ex [
+	depends [
 		"release_library"
 	]
 	
@@ -42,11 +44,49 @@ sdk_release {
 }
 
 targets {
-	release_biftool {
+	stb_image {
+		concat "cbb.base"
+		
+		class "static"
+		
+		compiler "gcc"
+		
+		cc_args ["-O2"]
+		
+		source ["src/stb/stb_image_impl.c"]
+		
+		includes [
+			"src/stb"
+		]
+		
+		out "src/stb/libstbi.a"
+	}
+
+	btftool {
 		concat "sdk_release"
 		
-		source ["btbif.cpp"]
+		depends [
+			"stb_image"
+		]
 		
-		out "game/bin/biftool"
+		includes [
+			"src/stb"
+		]
+		
+		link [
+			"libstbi.a"
+			"libcml.a"
+			"libz.a"
+			"libhotch.a"
+		]
+		
+		lib [
+			"src/stb"
+			"cml-lang"
+		]
+		
+		source ["src/sdk/btftool.cpp"]
+		
+		out "game/bin/btftool"
 	}
 }

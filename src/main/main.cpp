@@ -3,11 +3,16 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#include "CML.h"
+#include "bitum/Filesystem.h"
+
 #include "main/cmd_args.h"
 
 using namespace bitum_ep;
 
 int main(int argc, char** argv) {
+	cml::SetFileCallback(bitum::FileOpen);
+	
     SCommandArgs data = {0};
     
     data.createWindow 	= true;

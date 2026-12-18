@@ -19,6 +19,14 @@ namespace bitum::assets {
 		this->FromBuffer(data, w, h, channels);
 	}
 	
+	CImage::CImage(texdim_t w, texdim_t h, unsigned channels) {
+		this->FromBuffer(NULL, w, h, channels);
+	}
+	
+	void CImage::SetData(const char* data, texdim_t w, texdim_t h, unsigned channels) {
+		this->FromBuffer(data, w, h, channels);
+	}
+	
 	const char* CImage::Data() const {
 		return m_data.Data();
 	}
@@ -49,7 +57,7 @@ namespace bitum::assets {
 	}
 	
 	const char* CImage::Extension() const {
-		static const char* s_ext = "bif";
+		static const char* s_ext = "btf";
 		return s_ext;
 	}
 }
