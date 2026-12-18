@@ -7,7 +7,7 @@
 
 namespace bitum {
     template <typename value_t>
-    using array_t = hlib::CArray<value_t, engine_alloc_t, &g_Allocator>;
+    using CArray = hlib::impl::CArray<value_t, engine_alloc_t, &g_Allocator>;
 }
 
 #endif

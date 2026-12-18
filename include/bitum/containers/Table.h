@@ -6,7 +6,7 @@
 
 namespace bitum {
     template <typename key_t, typename value_t>
-    using table_t = hlib::CBinTable<key_t, value_t, engine_alloc_t, &g_Allocator>;
+    using CBinTable = hlib::impl::CBinTable<key_t, value_t, engine_alloc_t, &g_Allocator>;
 }
 
 #endif

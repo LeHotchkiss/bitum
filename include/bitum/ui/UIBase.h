@@ -15,7 +15,7 @@ namespace bitum::ui {
         Vec2f m_vPos, m_vSize;
 
         CWidget* m_pParent = NULL;
-        table_t<size_t, CWidget*> m_dChildren;
+        CBinTable<size_t, CWidget*> m_dChildren;
 
         EAlign m_iAlignment = EAlign::Vertical;
         float_t m_fSpacing = 0.0f;

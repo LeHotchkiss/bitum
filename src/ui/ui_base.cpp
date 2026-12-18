@@ -87,7 +87,7 @@ namespace bitum::ui {
     }
 
     void CWidget::Dock() const {
-        stack_t<CWidget*> stack;
+        CStack<CWidget*> stack;
 
         stack.Push((CWidget*)this);
 

@@ -9,7 +9,7 @@
 struct SCommandArgs {
     bool createWindow = false;
     bool fullscreen = false;
-    bitum::string_t moduleName, windowTitle;
+    bitum::CString moduleName, windowTitle;
 
     unsigned windowW = 800, windowH = 600;
 };

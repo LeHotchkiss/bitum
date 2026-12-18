@@ -46,7 +46,7 @@ namespace bitum::render {
 namespace bitum::render {
 	struct {
 		pipe_t activePipe = 0;
-		bitum::table_t<bitum::string_t, CPipeline> reg;
+		bitum::CBinTable<bitum::CString, CPipeline> reg;
 	} g_pipelineHandler;
 	
 	pipe_t RegisterPipeline(const char* name, const char* vtx, const char* frag, const char* geom) {

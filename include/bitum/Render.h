@@ -19,7 +19,7 @@ namespace bitum::render {
 	*/
 	class CPipeline {		
 		GLuint m_index = 0;
-		string_t m_error;
+		CString m_error;
 		
 		GLuint CompileShader(GLuint type, const char* src);
 		

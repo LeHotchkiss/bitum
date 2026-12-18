@@ -5,7 +5,7 @@
 #include "hlib/String.h"
 
 namespace bitum {
-    using string_t = hlib::CString<engine_alloc_t, &g_Allocator>;
+    using CString = hlib::impl::CString<engine_alloc_t, &g_Allocator>;
 }
 
 #endif

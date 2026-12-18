@@ -6,7 +6,7 @@
 
 namespace bitum {
     template <typename value_t>
-    using stack_t = hlib::CStack<value_t, engine_alloc_t, &g_Allocator>;
+    using CStack = hlib::impl::CStack<value_t, engine_alloc_t, &g_Allocator>;
 }
 
 #endif

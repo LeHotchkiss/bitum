@@ -56,7 +56,7 @@ namespace bitum::meta {
     };
     
     class IMetaclass {
-        table_t<hlib::CConstString, IProperty*> m_dProps;
+        CBinTable<hlib::CConstString, IProperty*> m_dProps;
 
         protected:
             IMetaclass* __bitum_get_this();
