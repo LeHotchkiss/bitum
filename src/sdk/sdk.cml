@@ -49,7 +49,7 @@ targets {
 		
 		class "static"
 		
-		compiler "gcc"
+		compiler "g++"
 		
 		cc_args ["-O2"]
 		
@@ -57,9 +57,30 @@ targets {
 		
 		includes [
 			"src/stb"
+			"include"
 		]
 		
 		out "src/stb/libstbi.a"
+	}
+	
+	libsdk {
+		concat "cbb.base"
+		
+		class "static"
+		
+		cc_args ["-O2"]
+		
+		source [
+			"src/sdk/atlas_composer.cpp"
+		]
+		
+		includes [
+			"src/sdk"
+			"include" "src"
+			"include/bitum"
+		]
+		
+		out "src/sdk/libsdk.a"
 	}
 
 	btftool {
@@ -88,5 +109,25 @@ targets {
 		source ["src/sdk/btftool.cpp"]
 		
 		out "game/bin/btftool"
+	}
+	
+	btatlas {
+		concat "sdk_release"
+		
+		depends [
+			"stb_image"
+			"libsdk"
+		]
+		
+		source [
+			"src/sdk/btatlas.cpp"
+		]
+		
+		includes [
+			"src/sdk" "include"
+			"src" "include/bitum"
+		]
+		
+		out "game/bin/btatlas"
 	}
 }

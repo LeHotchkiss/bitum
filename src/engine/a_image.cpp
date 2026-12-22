@@ -70,6 +70,17 @@ namespace bitum::assets {
 	unsigned CImage::WriteToFile(const char* path, int compr) const {
 		using namespace cml;
 		
+		/*CObject root(
+			Pair("fmt_name", this->Name()),
+			Pair("fmt_data", CObject(
+				Pair("img_width", m_width),
+				Pair("img_height", m_height),
+				Pair("img_channels", m_channels),
+				
+				
+			));
+		);*/
+		
 		CObject root = CreateObject(EObjectClass::Object);
 			CObject header = CObject(this->Name());
 			CObject data = CreateObject(EObjectClass::Object);
@@ -134,7 +145,7 @@ namespace bitum::assets {
 				"Image pixmap info missing"
 			};
 			
-			out = snprintf(buffer, buffLen, s_infos[code]);
+			out = snprintf(buffer, buffLen, s_infos[code - ENUM_OFFSET]);
 			
 		} else {	// CDF error
 			cml::EBinaryError status = (cml::EBinaryError)code;

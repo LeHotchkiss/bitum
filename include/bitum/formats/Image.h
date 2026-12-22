@@ -20,6 +20,10 @@ namespace bitum::assets {
 	// Texture dimensions measuring type
 	using texdim_t = uint16_t;
 	
+	struct SPixel {
+		uint8_t r,g,b,a;
+	};
+	
 	/*
 		A *.btf image file format
 	*/
