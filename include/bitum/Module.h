@@ -1,28 +1,39 @@
 #ifndef BITUM_MODULE_API
 #define BITUM_MODULE_API
 
-#include "containers/Table.h"
-#include "containers/Array.h"
-#include "hlib/String.h"
+#include <stddef.h>
 
-#include "Entity.h"
+#include "bitum/Event.h"
+#include "bitum/Constants.h"
 
-namespace bitum {
-    struct SEntityInfo {
-        IEntity*        (*fpCreate)(IEntityData*);
-        IEntityData*    (*fpGetData)();
-    };
-
-    using CEntityTable = table_t<hlib::CConstString, SEntityInfo>;
-
-    class IModule {
-        public:
-            virtual const char* Name() const = 0;
-
-            virtual const CEntityTable& GetEntityTable() const = 0;
-    };
-
-    bool LoadModule(IModule*);
+namespace bitum {	
+	class IModule {
+		public:
+			/*
+				Entry point. A non-zero return value is considered an error,
+				and the engine aborts
+			*/
+			virtual int Main(int, char**) = 0;
+			
+			/*
+				Event callback. Return true if the event was processed by
+				the module and should not be considered by the engine
+			*/
+			virtual bool OnEvent(SEvent*) = 0;
+		
+			/*
+				Writes the last failure reason to the buffer
+			*/
+			virtual size_t GetError(char* buff, size_t buffLen) = 0;
+			
+			/*
+				Executed every logical tick.
+				False return value aborts the engine
+			*/
+			virtual bool OnTick() = 0;
+	};
+	
+	typedef IModule* (*fp_get_module_t)(void);
 }
 
 #endif

@@ -62,7 +62,25 @@ namespace bitum::render {
 namespace bitum::render {
 	using texture_t = size_t;
 	
-	texture_t UploadTexture(const gl::Byte* data, gl::Int w, gl::Int h, gl::Int channels);
+	texture_t UploadTexture(const gl::UByte* data, gl::Int w, gl::Int h, gl::Int channels);
+}
+
+// Utility
+namespace bitum::render {
+	inline Vec2f ScreenToPixels(Vec2f);
+	inline Vec2f PixelsToScreen(Vec2f);
+}
+
+// Render buffer
+namespace bitum::render {
+	struct SVertex {
+		gl::Float x,y,z;
+	};
+	
+	void PushGeometry(const SVertex* pts, size_t amount);
+	
+	void SendBuffer();
+	void FlushBuffer();
 }
 
 #endif

@@ -3,6 +3,9 @@
 
 #include <stddef.h>
 
+#include "hlib/Dynlib.h"
+
+#include "bitum/Module.h"
 #include "containers/String.h"
 
 namespace bitum_ep {
@@ -19,10 +22,13 @@ namespace bitum_ep {
         CODE_BAD_CMD,
         CODE_GL_FAILURE,
         CODE_GLFW_FAILURE,
-        CODE_LOGGER_DOWN
+        CODE_LOGGER_DOWN,
+        CODE_BAD_MODULE
     };
     
     extern struct ep_state_t {
+		hlib::CDynLibrary moduleHandle;
+		bitum::IModule* currentModule = NULL;
 	} g_epState;
 
     /* CMD arguments parsing */
@@ -51,7 +57,7 @@ namespace bitum_ep {
 
     /* Module loading */
 
-    bool LoadModule(const char* name);
+    bitum::IModule* LoadModule(const char* name);
 }
 
 #endif

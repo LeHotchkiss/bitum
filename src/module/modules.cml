@@ -1,0 +1,25 @@
+version 100
+
+targets {
+	module_test {
+		concat "cbb.base"
+		
+		depends [
+			"debug_main"
+		]
+		
+		class "shared"
+		
+		source [ "src/module/test/*.cpp" ]
+		includes [
+			"include" "include/bitum"
+			"cml-lang/hotchlib/src"
+			"cml-lang/hotchlib/include"
+			"module/test"
+		]
+		
+		cc_args [ "-g3" ]
+		
+		out "game/modules/test.so"
+	}
+}

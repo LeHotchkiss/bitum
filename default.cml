@@ -181,3 +181,4 @@ targets {
 }
 
 include "src/sdk/sdk.cml"
+include "src/module/modules.cml"

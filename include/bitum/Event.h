@@ -6,9 +6,10 @@
 namespace bitum {
     enum class EEvent : uint32_t {
         Null                    = 0,
-        WindowResized           = 1,
-        MouseMoved              = 2,
-        KeyPressed              = 3
+        WindowShouldClose		= 1,		
+        WindowResized           = 2,
+        MouseMoved              = 3,
+        KeyPressed              = 4
     };
 
     enum class EModifKey : uint32_t {
@@ -25,7 +26,7 @@ namespace bitum {
 
         union {
             struct {
-                uint32_t w,h;
+                uint32_t w, h;
                 uint32_t fullscreen;
             } windowResizeEvent;
 

@@ -11,8 +11,8 @@ namespace bitum {
     template <typename num_t, size_t t_iLength>
     class CVector {
         static_assert(t_iLength > 0, "Vector must have at least 1 component");
-
-        num_t m_aData[ t_iLength ];
+        
+		num_t m_aData[ t_iLength ];
 
         using this_t = CVector<num_t, t_iLength>;
 
@@ -77,7 +77,24 @@ namespace bitum {
                 static_assert(t_iLength > 3, "This vector does not have the W component");
                 return m_aData[3];
             }
-
+            
+            // GLSL-like accessors
+            
+            constexpr CVector<num_t, 2> xy() {
+				static_assert(t_iLength > 1, "This vector is too small for 'XY' access");
+				return {m_aData[0], m_aData[1]};
+			}
+			
+			constexpr CVector<num_t, 3> xyz() {
+				static_assert(t_iLength > 2, "This vector is too small for 'XYZ' access");
+				return {m_aData[0], m_aData[1], m_aData[2]};
+			}
+			
+			constexpr CVector<num_t, 4> xyzw() {
+				static_assert(t_iLength > 3, "This vector is too small for 'XYZW' access");
+				return {m_aData[0], m_aData[1], m_aData[2], m_aData[3]};
+			}
+			
             // +
 
             template <typename other_num_t>
@@ -101,7 +118,7 @@ namespace bitum {
             }
 
             template <typename other_num_t>
-            constexpr const this_t& operator+=( other_num_t other ) const {
+            constexpr this_t& operator+=( other_num_t other ) {
                 for( size_t i = 0; i < t_iLength; i++ ) {
                     m_aData[i] += other;
                 }
@@ -131,8 +148,17 @@ namespace bitum {
                 return out;
             }
             
+            constexpr this_t operator-() const {
+				this_t out;
+				for( size_t i = 0; i < t_iLength; i++ ) {
+					out[i] = -m_aData[i];
+				}
+				
+				return out;
+			}
+            
             template <typename other_num_t>
-            constexpr const this_t& operator-=( other_num_t other ) const {
+            constexpr this_t& operator-=( other_num_t other ) {
                 for( size_t i = 0; i < t_iLength; i++ ) {
                     m_aData[i] -= other;
                 }
@@ -163,17 +189,9 @@ namespace bitum {
             }
 
             template <typename other_num_t>
-            constexpr const this_t& operator*=( other_num_t other ) const {
+            constexpr this_t& operator*=( other_num_t other ) {
                 for( size_t i = 0; i < t_iLength; i++ ) {
                     m_aData[i] *= other;
-                }
-
-                return *this;
-            }
-
-            constexpr const this_t& operator-() const {
-                for(size_t i = 0; i < t_iLength; i++) {
-                    m_aData[i] = -m_aData[i];
                 }
 
                 return *this;
@@ -203,7 +221,7 @@ namespace bitum {
             }
 
             template <typename other_num_t>
-            constexpr const this_t& operator/=( other_num_t other ) const {
+            constexpr this_t& operator/=( other_num_t other ) {
                 for( size_t i = 0; i < t_iLength; i++ ) {
                     m_aData[i] /= (other + EPSILON);
                 }
@@ -284,6 +302,9 @@ namespace bitum {
 
     using Vec3f = CVector<float_t, 3>;
     using Vec3i = CVector<int32_t, 3>;
+    
+    using Vec4f = CVector<float_t, 4>;
+    using Vec4i = CVector<int32_t, 4>;
 }
 
 #endif

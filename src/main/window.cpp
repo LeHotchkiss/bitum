@@ -72,6 +72,11 @@ namespace bitum_ep {
         glfwSetKeyCallback(g_glfw_state.window, hook_keyPressed);
         while (!glfwWindowShouldClose(g_glfw_state.window)) {
             glfwPollEvents();
+            
+            bool ret = g_epState.currentModule->OnTick();
+            if(!ret) {
+				glfwSetWindowShouldClose(g_glfw_state.window, GLFW_TRUE);
+			}
 
             glClearColor(0.3, 0.3, 0.3, 1.0);
             glClear(GL_COLOR_BUFFER_BIT);

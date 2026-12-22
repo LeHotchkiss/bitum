@@ -38,7 +38,10 @@ namespace bitum::math {
         return (x > minv) && (x < maxv);
     }
 
-    
+    template <typename num_t>
+    inline num_t NonZero(num_t x) {
+		return x + EPSILON;
+	}
 }
 
 #endif
