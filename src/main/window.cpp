@@ -68,6 +68,8 @@ namespace bitum_ep {
             printf("Failed to load OpenGL 4.0\n");
             exit(CODE_GL_FAILURE);
         }
+        
+        LoadShaders();
 
         glfwSetKeyCallback(g_glfw_state.window, hook_keyPressed);
         while (!glfwWindowShouldClose(g_glfw_state.window)) {

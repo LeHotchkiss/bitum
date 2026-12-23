@@ -27,6 +27,17 @@ library_base {
 
 	class "static"
 	
+	# this is horrific, but, apparently, there is no other way of
+	# setting up submodule-based dependencies
+	exec {
+		init [
+			{
+				command "copy"
+				args [ "src/cml_settings.h" "cml-lang/settings.h" ]
+			}
+		]
+	}
+	
 	depends_ex [
 		{
 			path "flac/default.cml"

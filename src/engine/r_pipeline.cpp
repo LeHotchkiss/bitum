@@ -11,12 +11,11 @@ namespace bitum::render {
 	*/
 	class CPipeline {		
 		UInt m_index = 0;
-		CString m_error;
 		
-		GLuint CompileShader(UInt type, const char* src) {
+		UInt CompileShader(UInt type, const char* src) {
 			UInt idx = glCreateShader(type);
 			
-			if(idx == 0) { m_error = "Failed to create shader object"; return 0; }
+			if(idx == 0) { return 0; }
 			
 			glShaderSource(idx, 1, &src, NULL);
 			glCompileShader(idx);
@@ -25,12 +24,15 @@ namespace bitum::render {
 			glGetShaderiv(idx, GL_COMPILE_STATUS, &compiled);
 			
 			if(!compiled) {
+				CString errMsg;
 				int msgLength;
 				glGetShaderiv(idx, GL_INFO_LOG_LENGTH, &msgLength);
-				m_error.Resize(msgLength);
+				errMsg.Resize(msgLength);
 				
-				glGetShaderInfoLog(idx, msgLength, &msgLength, m_error.Pointer());
+				glGetShaderInfoLog(idx, msgLength, &msgLength, errMsg.Pointer());
 				glDeleteShader(idx);
+				
+				puts(errMsg.String());
 				
 				return 0;
 			}
@@ -48,16 +50,27 @@ namespace bitum::render {
 					m_index = 0;
 				}
 				
+				UInt vtxID = this->CompileShader(GL_VERTEX_SHADER, vtx);
+				if(vtxID == 0) {
+					return false;
+				}
+				
+				UInt fragID = this->CompileShader(GL_FRAGMENT_SHADER, frag);
+				if(fragID == 0) {
+					return false;
+				}
+				
+				UInt geomID = this->CompileShader(GL_GEOMETRY_SHADER, geom);
+				if(geomID == 0) {
+					return false;
+				}
+				
+				
+				
 				return true;
 			}
 			
 			void Apply();
-			
-			const char* GetError() {
-				return m_error.String();
-			}
-			
-			
 	};
 }
 
@@ -71,7 +84,7 @@ namespace bitum::render {
 		CPipeline pipe;
 		bool result = pipe.LoadShaders(vtx, frag, geom);
 		if(!result) {
-			return 0;
+			return -1;
 		}
 		
 		size_t index = g_pipelineHandler.reg.Insert(name, pipe);
@@ -80,18 +93,15 @@ namespace bitum::render {
 	
 	pipe_t GetPipelineIndex(const char* name) {
 		if(!g_pipelineHandler.reg.HasKey(name)) {
-			return 0;
+			return -1;
 		}
 		
 		return g_pipelineHandler.reg.FindIndex(name);
 	}
 	
-	bool SetActivePipeline(pipe_t idx) {
-		if(idx > g_pipelineHandler.reg.Length()) {
-			return false;
-		}
-		
+	bool SetActivePipeline(pipe_t idx) {		
 		g_pipelineHandler.activePipe = idx;
+		return true;
 	}
 	
 	pipe_t GetActivePipeline() {

@@ -6,6 +6,14 @@ class CTestModule : public bitum::IModule {
 	bool m_shouldClose = false;
 	
 	public:
+		bitum::SModuleInfo GetInfo() {
+			return {
+				"mod_api_test",
+				"assets/mod_api_test",
+				"mod_api_test.cml"
+			};
+		}
+	
 		int Main(int argc, char** argv) {
 			puts("Hello from module!");
 			return 0;

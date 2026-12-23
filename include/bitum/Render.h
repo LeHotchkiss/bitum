@@ -42,25 +42,25 @@ namespace bitum::render {
 		A handle for a Bitum rendering pipeline. Pipeline #0 is an
 		engine fallback and is used as a error value.
 	*/
-	using pipe_t = size_t;
+	using pipe_t = int;
 	
 	/*
 		Register a named pipeline and get it`s handle
 	*/
-	inline pipe_t RegisterPipeline(const char* name, const char* vtx, const char* frag, const char* geom = NULL);
+	pipe_t RegisterPipeline(const char* name, const char* vtx, const char* frag, const char* geom = NULL);
 	
 	/*
 		Get a pipe`s handle by it`s name
 	*/
-	inline pipe_t GetPipelineIndex(const char* name);
+	pipe_t GetPipelineIndex(const char* name);
 	
-	inline bool SetActivePipeline(pipe_t idx);
-	inline pipe_t GetActivePipeline();
+	bool SetActivePipeline(pipe_t idx);
+	pipe_t GetActivePipeline();
 }
 
 // Texture
 namespace bitum::render {
-	using texture_t = size_t;
+	using texture_t = int;
 	
 	texture_t UploadTexture(const gl::UByte* data, gl::Int w, gl::Int h, gl::Int channels);
 }

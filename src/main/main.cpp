@@ -23,7 +23,7 @@ int main(int argc, char** argv) {
     bool status = ParseCMD(g_optInfo, &data, argc, argv);
 
     if(!status) {
-        printf("ERROR: failed to parse command line options\n");
+        LogMessage("ERROR: failed to parse command line options\n");
         exit(1);
     }
     
@@ -34,10 +34,13 @@ int main(int argc, char** argv) {
 	}
 	
 	g_epState.currentModule = btModule;
+	
+	bitum::SModuleInfo modInfo = btModule->GetInfo();
+	LogMessage("Loaded module '{}'\n", modInfo.name);
     
 	int ret = g_epState.currentModule->Main(argc, argv);
 	if(ret != 0) {
-		printf("Module Main() have failed with code %d\n", ret);
+		LogMessage("Module Main() have failed with code {}\n", ret);
 		exit(ret);
 	}
 

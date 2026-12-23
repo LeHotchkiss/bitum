@@ -7,8 +7,16 @@
 #include "bitum/Constants.h"
 
 namespace bitum {	
+	struct SModuleInfo {
+		const char* name;
+		const char* home;
+		const char* manifest;
+	};
+	
 	class IModule {
 		public:
+			virtual SModuleInfo GetInfo() = 0;
+		
 			/*
 				Entry point. A non-zero return value is considered an error,
 				and the engine aborts
