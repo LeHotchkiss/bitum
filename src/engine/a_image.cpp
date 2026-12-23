@@ -64,7 +64,7 @@ namespace bitum::assets {
 
 // CImage`s internal error codes are offset from zero by this amount
 // to avoid collisions with CML status codes table
-#define ENUM_OFFSET 2000
+#define ENUM_OFFSET 1000
 
 namespace bitum::assets {
 	unsigned CImage::WriteToFile(const char* path, int compr) const {

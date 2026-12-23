@@ -46,6 +46,9 @@ namespace bitum::assets {
 		
 		void FromBuffer(const char* data, texdim_t w, texdim_t h, unsigned channels);
 		
+		unsigned LoadBaseImage(void* parser);
+		unsigned WriteBaseImage(void* root);
+		
 		protected:
 			bitum::CArray<char> m_data;
 			texdim_t m_width = 0, m_height = 0;
