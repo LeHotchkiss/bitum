@@ -15,9 +15,6 @@ int main(int argc, char** argv) {
 	cml::SetFileCallback(bitum::FileOpen);
 	
 	g_epState.logger.AddStream(hlib::OutStream);
-	g_epState.logger.AddStreamFromFile("logs/main.log");
-	
-	g_epState.logger.Info("LOG START");
 	
     SCommandArgs data = {0};
     
@@ -45,7 +42,7 @@ int main(int argc, char** argv) {
     
 	int ret = g_epState.currentModule->Main(argc, argv);
 	if(ret != 0) {
-		g_epState.logger.Error("Module Main() have failed with code %d", ret);
+		g_epState.logger.Error("Module`s Main() have failed with code %d", ret);
 		exit(ret);
 	}
 

@@ -6,18 +6,30 @@
 #include <string.h>
 
 namespace bitum {
+	void CLogger::InitMsg() {
+		this->Info("LOG START");
+	}
+	
+	void CLogger::BaseAdd(const char* path) {
+		this->AddStreamFromFile(path);
+	}
+	
+	void CLogger::BaseAdd(hlib::IFile* fp) {
+		this->AddStream(fp, false);
+	}
+	
 	size_t CLogger::BaseOut(hlib::IFile* stream, size_t offset, bool supress, char* data) {
 		static char s_space = ' ';
 		
 		size_t out = 0;
 		
-		while(*data) {
+		while(*data) {			
+			out += stream->Write(data, 1);
+			
 			if(*data == '\n' && supress) {
 				for(size_t i = 0; i < offset; i++) {
 					out += stream->Write(&s_space, 1);
 				}
-			} else {
-				out += stream->Write(data, 1);
 			}
 			
 			data++;

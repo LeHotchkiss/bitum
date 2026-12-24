@@ -1,18 +1,23 @@
 #include "bitum/Render.h"
 
+#include "bitum/Logger.h"
 #include "containers/Table.h"
 #include "containers/String.h"
+
+#include "hlib/Util.h"
 
 using namespace gl;
 
 namespace bitum::render {
+	static bitum::CLogger g_shlog = CLogger("logs/shaders.log");
+	
 	/*
 		A complete shading pipeline
 	*/
 	class CPipeline {		
 		UInt m_index = 0;
 		
-		UInt CompileShader(UInt type, const char* src) {
+		UInt CompileShader(const char* name, UInt type, const char* src) {
 			UInt idx = glCreateShader(type);
 			
 			if(idx == 0) { return 0; }
@@ -29,10 +34,18 @@ namespace bitum::render {
 				glGetShaderiv(idx, GL_INFO_LOG_LENGTH, &msgLength);
 				errMsg.Resize(msgLength);
 				
-				glGetShaderInfoLog(idx, msgLength, &msgLength, errMsg.Pointer());
+				glGetShaderInfoLog(idx, msgLength, NULL, errMsg.Pointer());
 				glDeleteShader(idx);
 				
-				puts(errMsg.String());
+				const char* shname;
+				switch(type) {
+					case GL_VERTEX_SHADER:		shname = "Vertex"; break;
+					case GL_FRAGMENT_SHADER:	shname = "Fragment"; break;
+					case GL_GEOMETRY_SHADER:	shname = "Geometry"; break;
+					default:					shname = "0~0";	break;
+				}
+				
+				g_shlog.Error("%s shader from '%s':\n%s", shname, name, errMsg.String());
 				
 				return 0;
 			}
@@ -44,33 +57,79 @@ namespace bitum::render {
 			CPipeline() = default;
 			~CPipeline() = default;
 			
-			bool LoadShaders(const char* vtx, const char* frag, const char* geom = NULL) {
+			bool LoadShaders(const char* name, const char* vtx, const char* frag, const char* geom = NULL) {
 				if(m_index != 0) {
 					glDeleteProgram(m_index);
 					m_index = 0;
 				}
 				
-				UInt vtxID = this->CompileShader(GL_VERTEX_SHADER, vtx);
+				UInt vtxID = 0, fragID = 0, geomID = 0;
+				
+				HlibDefer(&,
+					if (vtxID != 0)  glDeleteShader(vtxID);
+					if (fragID != 0) glDeleteShader(fragID);
+					if (geomID != 0) glDeleteShader(geomID);
+				);
+				
+				vtxID = this->CompileShader(name, GL_VERTEX_SHADER, vtx);
 				if(vtxID == 0) {
 					return false;
 				}
 				
-				UInt fragID = this->CompileShader(GL_FRAGMENT_SHADER, frag);
+				fragID = this->CompileShader(name, GL_FRAGMENT_SHADER, frag);
 				if(fragID == 0) {
 					return false;
 				}
 				
-				UInt geomID = this->CompileShader(GL_GEOMETRY_SHADER, geom);
-				if(geomID == 0) {
-					return false;
+				if(geom != NULL) {
+					geomID = this->CompileShader(name, GL_GEOMETRY_SHADER, geom);
+					if(geomID == 0) {
+						return false;
+					}
 				}
 				
+				m_index = glCreateProgram();
 				
+				glAttachShader(m_index, vtxID);
+				glAttachShader(m_index, fragID);
+				
+				if(geomID) {
+					glAttachShader(m_index, geomID);
+				}
+				
+				Int linkStatus = GL_FALSE;
+				glLinkProgram(m_index);
+				
+				glDetachShader(m_index, vtxID);
+				glDetachShader(m_index, fragID);
+				if (geomID != 0) {
+					glDetachShader(m_index, geomID);
+				}
+				
+				glGetProgramiv(m_index, GL_LINK_STATUS, &linkStatus);
+				if(linkStatus == GL_FALSE) {
+					Int logLength = 0;
+					glGetProgramiv(m_index, GL_INFO_LOG_LENGTH, &logLength);
+					
+					CString buffer;
+					buffer.Resize(logLength);
+					
+					glGetProgramInfoLog(m_index, logLength, NULL, buffer.Pointer());
+					
+					g_shlog.Error("Failed to link pipeline '%s':\n%s", name, buffer.String());
+					
+					glDeleteProgram(m_index);
+					m_index = 0;
+					
+					return false;
+				}
 				
 				return true;
 			}
 			
-			void Apply();
+			void Apply() {
+				glUseProgram(m_index);
+			}
 	};
 }
 
@@ -82,12 +141,15 @@ namespace bitum::render {
 	
 	pipe_t RegisterPipeline(const char* name, const char* vtx, const char* frag, const char* geom) {
 		CPipeline pipe;
-		bool result = pipe.LoadShaders(vtx, frag, geom);
+		bool result = pipe.LoadShaders(name, vtx, frag, geom);
 		if(!result) {
 			return -1;
 		}
 		
 		size_t index = g_pipelineHandler.reg.Insert(name, pipe);
+		
+		g_shlog.Info("Successfully loaded pipeline '%s' at index %ld", name, index);
+		
 		return (pipe_t)index;
 	}
 	

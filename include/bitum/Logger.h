@@ -31,6 +31,11 @@ namespace bitum {
 		size_t BaseOut(hlib::IFile* stream, size_t offset, bool supress, char* data);
 		void BaseLog(int level, const char* fmt, va_list va);
 		
+		void InitMsg();
+		
+		void BaseAdd(const char*);
+		void BaseAdd(hlib::IFile*);
+		
 		public:
 			CLogger();
 			
@@ -41,19 +46,12 @@ namespace bitum {
 			void operator=(CLogger&&) = delete;
 			
 			template <typename... args_t>
-			CLogger(const char* first, args_t&&... args) {
+			CLogger(args_t&&... args) {
 				m_createTime = time(NULL);
 				
-				this->AddStreamFromFile(first);
-				(this->AddStreamFromFile((const char*)args), ...);
-			}
-			
-			template <typename... args_t>
-			CLogger(hlib::IFile* first, args_t&&... args) {
-				m_createTime = time(NULL);
+				(this->BaseAdd(args), ...);
 				
-				this->AddStream(first, false);
-				(this->AddStream((hlib::IFile*)args, false), ...);
+				this->InitMsg();
 			}
 			
 			void SetStartTime(time_t time);

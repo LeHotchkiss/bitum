@@ -7,6 +7,8 @@
 #include <stdlib.h>
 #include <assert.h>
 
+#include "bitum/Constants.h"
+
 static struct {
     GLFWwindow* window;
 } g_glfw_state;
@@ -20,6 +22,39 @@ void hook_keyPressed(GLFWwindow *window, int key, int scancode, int action, int 
 void hook_glfwError(int code, const char* desc) {
     printf("GLFW error: [%d] %s\n", code, desc);
     exit(bitum_ep::CODE_GLFW_FAILURE);
+}
+
+void Print_GL_info() {
+	const char* vendor 			= (const char*)glGetString(GL_VENDOR);
+	const char* gpuname			= (const char*)glGetString(GL_RENDERER);
+	const char* version			= (const char*)glGetString(GL_VERSION);
+	const char* version_glsl	= (const char*)glGetString(GL_SHADING_LANGUAGE_VERSION);
+	
+	GLint maxTexRes, maxTexArray;
+	
+	glGetIntegerv(GL_MAX_TEXTURE_SIZE, &maxTexRes);
+    glGetIntegerv(GL_MAX_ARRAY_TEXTURE_LAYERS, &maxTexArray);
+    
+	bitum_ep::g_epState.logger.Info(
+		"\
+%-20s: %s\n\
+%-20s: %s\n\
+%-20s: %s\n\
+%-20s: %s\n",
+		
+		"Vendor", vendor,
+		"Renderer", gpuname,
+		"OpenGL version", version,
+		"GLSL version", version_glsl
+	);
+	
+	bitum_ep::g_epState.logger.Info(
+		"\
+%-20s: %d%s%d\n\
+%-20s: %d",
+"Max texture size", maxTexRes, ", engine limit ", bitum::MAX_TEXTURE_SIZE,
+"Max texture array", maxTexArray
+	);
 }
 
 namespace bitum_ep {
@@ -68,6 +103,8 @@ namespace bitum_ep {
             printf("Failed to load OpenGL 4.0\n");
             exit(CODE_GL_FAILURE);
         }
+        
+        Print_GL_info();
         
         LoadShaders();
 

@@ -20,6 +20,7 @@ namespace bitum_ep {
         bool    devel = true;
     } VERSION;
 
+	// return codes for potential usage in scripting wrappers idk
     enum {
         CODE_OK = 0,
         CODE_BAD_CMD,
@@ -33,7 +34,7 @@ namespace bitum_ep {
     extern struct ep_state_t {
 		hlib::CDynLibrary moduleHandle;
 		bitum::IModule* currentModule = NULL;
-		bitum::CLogger logger;
+		bitum::CLogger logger = bitum::CLogger("logs/main.log");
 	} g_epState;
 	
     /* CMD arguments parsing */

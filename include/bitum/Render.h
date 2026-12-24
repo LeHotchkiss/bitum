@@ -39,10 +39,9 @@ namespace bitum::render {
 // Shader pipes
 namespace bitum::render {	
 	/*
-		A handle for a Bitum rendering pipeline. Pipeline #0 is an
-		engine fallback and is used as a error value.
+		A handle for a Bitum rendering pipeline
 	*/
-	using pipe_t = int;
+	using pipe_t = int32_t;
 	
 	/*
 		Register a named pipeline and get it`s handle
@@ -58,29 +57,57 @@ namespace bitum::render {
 	pipe_t GetActivePipeline();
 }
 
+// Uniforms
+namespace bitum::render {
+	void PushUniform(gl::Int, gl::Int);
+	void PushUniform(gl::Int, gl::Float);
+	
+	void PushUniform(gl::Int, GLVec2f);
+	void PushUniform(gl::Int, GLVec3f);
+	void PushUniform(gl::Int, GLVec4f);
+	
+	void PushUniform(gl::Int, GLVec2i);
+	void PushUniform(gl::Int, GLVec3i);
+	void PushUniform(gl::Int, GLVec4i);
+	
+	void PushUniformArray(gl::Int, gl::Int*, size_t);
+	void PushUniformArray(gl::Int, gl::Float*, size_t);
+	
+	void PushUniformArray(gl::Int, GLVec2f*, size_t);
+	void PushUniformArray(gl::Int, GLVec3f*, size_t);
+	void PushUniformArray(gl::Int, GLVec4f*, size_t);
+	
+	void PushUniformArray(gl::Int, GLVec2i*, size_t);
+	void PushUniformArray(gl::Int, GLVec3i*, size_t);
+	void PushUniformArray(gl::Int, GLVec4i*, size_t);
+}
+
 // Texture
 namespace bitum::render {
-	using texture_t = int;
+	using texture_t = int32_t;
 	
 	texture_t UploadTexture(const gl::UByte* data, gl::Int w, gl::Int h, gl::Int channels);
+	
+	unsigned GetTextureBlockIndex(texture_t idx);
 }
 
 // Utility
 namespace bitum::render {
-	inline Vec2f ScreenToPixels(Vec2f);
-	inline Vec2f PixelsToScreen(Vec2f);
+	Vec2f ScreenToPixels(Vec2f);
+	Vec2f PixelsToScreen(Vec2f);
 }
 
-// Render buffer
-namespace bitum::render {
-	struct SVertex {
-		gl::Float x,y,z;
+// Render
+namespace bitum::render {	
+	struct SColor {
+		uint8_t r,g,b,a;
 	};
 	
-	void PushGeometry(const SVertex* pts, size_t amount);
-	
+	void SetBuffering(bool);
 	void SendBuffer();
 	void FlushBuffer();
+	
+	void DrawRect();
 }
 
 #endif
