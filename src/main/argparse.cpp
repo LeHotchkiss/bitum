@@ -80,7 +80,7 @@ namespace bitum_ep {
         if (opt->argType == ARG_NUMBER) {
             int numberTest = hlib::IsNumber(current);
             if (numberTest == -1) {
-                printf("ERROR: option [ %s / %s ] requires a '%s' argument, got NaN\n",
+                g_epState.logger.Error("Option [ %s / %s ] requires a '%s' argument, got NaN",
                        opt->shortName ? opt->shortName : "",
                        opt->longName  ? opt->longName  : "",
                        ArgString(opt->argType));
@@ -125,7 +125,7 @@ namespace bitum_ep {
 
             if (IsOpt(current) && !isNegativeNumberArg) {
                 if (!optTerminated && expect != ARG_NONE) {
-                    printf("ERROR: option [ %s / %s ] expects '%s', but got another option '%s'\n",
+                    g_epState.logger.Error("Option [ %s / %s ] expects '%s', but got another option '%s'",
                            current_option->shortName ? current_option->shortName : "",
                            current_option->longName  ? current_option->longName  : "",
                            ArgString(current_option->argType),
@@ -135,7 +135,7 @@ namespace bitum_ep {
 
                 int opcode = FindOpt(opts, current);
                 if (opcode == -1) {
-                    printf("ERROR: unrecognized option '%s'. Check '%s --help'\n", current, myName);
+                    g_epState.logger.Error("Unrecognized option '%s'. Check '%s --help'", current, myName);
                     return false;
                 }
 
@@ -154,7 +154,7 @@ namespace bitum_ep {
             }
 
             if (expect == ARG_NONE) {
-                printf("ERROR: Freestanding argument '%s'\n", current);
+                g_epState.logger.Error("Freestanding argument '%s'", current);
                 return false;
             }
 
@@ -166,7 +166,7 @@ namespace bitum_ep {
         }
 
         if (!optTerminated && current_option != NULL && current_option->argType != ARG_NONE) {
-            printf("ERROR: option [ %s / %s ] requires an argument '%s'\n",
+            g_epState.logger.Error("Option [ %s / %s ] requires an argument '%s'",
                    current_option->shortName ? current_option->shortName : "",
                    current_option->longName  ? current_option->longName  : "",
                    ArgString(current_option->argType));

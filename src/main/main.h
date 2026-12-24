@@ -48,9 +48,9 @@ namespace bitum_ep {
     };
 
     struct SOptionInfo {
-        const char *shortName = "#", *longName = "#";
+        const char *shortName = NULL, *longName = NULL;
         int argType = ARG_NONE;
-        const char* about = "blank";
+        const char* about =  NULL;
 
         fp_opt_hook_t hook = [](void*, int, float, const char*){ return false; };
     };
