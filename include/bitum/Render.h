@@ -86,13 +86,15 @@ namespace bitum::render {
 namespace bitum::render {
 	using texture_t = int32_t;
 	
-	texture_t UploadTexture(const gl::UByte* data, gl::Int w, gl::Int h, gl::Int channels);
+	texture_t UploadTexture(const uint8_t* data, gl::Int w, gl::Int h, gl::Int channels);
 	
 	unsigned GetTextureBlockIndex(texture_t idx);
 }
 
 // Utility
 namespace bitum::render {
+	void SetScreenSize(unsigned, unsigned);
+	
 	Vec2f ScreenToPixels(Vec2f);
 	Vec2f PixelsToScreen(Vec2f);
 }
@@ -103,11 +105,16 @@ namespace bitum::render {
 		uint8_t r,g,b,a;
 	};
 	
+	void Init();
+	
 	void SetBuffering(bool);
 	void SendBuffer();
 	void FlushBuffer();
 	
-	void DrawRect();
+	void SetLineWidth(unsigned);
+	
+	void DrawRect(Vec2f pos1, Vec2f pos2, SColor color);
+	void DrawFilledRect(Vec2f pos1, Vec2f pos2, SColor color);
 }
 
 #endif

@@ -20,79 +20,76 @@ namespace bitum_ep {
 
     void PrintHelp(SOptionInfo* opts, const char* exeName) {
         printf("%s usage:\n", exeName);
-        unsigned i = 0;
-        while(true) {
+        for (unsigned i = 0; opts[i].shortName != NULL || opts[i].longName != NULL; i++) {
             const SOptionInfo& data = opts[i];
-
-            if(data.shortName == NULL) {
-                break;
-            }
-
-            printf("\t%4s / %-16s - %s\n", data.shortName, data.longName, data.about);
-
-            i++;
+            printf("\t%4s / %-16s - %s\n",
+                   data.shortName ? data.shortName : "",
+                   data.longName  ? data.longName  : "",
+                   data.about     ? data.about     : "");
         }
     }
 
     int FindOpt(SOptionInfo* opts, const char* str) {
-        if((strcmp(str, "-h") == 0) || (strcmp(str, "--help") == 0)) {
+        if ((strcmp(str, "-h") == 0) || (strcmp(str, "--help") == 0)) {
             return -2;
         }
 
-        while(*str == '-') { str++; }
+        while (*str == '-') { str++; }
+        if (*str == '\0') {
+            return -1;
+        }
 
-        unsigned i = 0;
-        while(true) {
+        for (unsigned i = 0; opts[i].shortName != NULL || opts[i].longName != NULL; i++) {
             const SOptionInfo& current = opts[i];
 
-            if(current.shortName == NULL) {
-                break;
+            if (current.shortName != NULL) {
+                const char* shortName = current.shortName;
+                while (*shortName == '-') { shortName++; }
+                if (strcmp(shortName, str) == 0) {
+                    return (int)i;
+                }
             }
 
-            const char* shortName = current.shortName;
-            const char* longName = current.longName;
-
-            while(*shortName == '-') { shortName++; }
-            while(*longName == '-') { longName++; }
-
-            if( (strcmp(shortName, str) == 0) || (strcmp(longName, str) == 0) ) {
-                return i;
+            if (current.longName != NULL) {
+                const char* longName = current.longName;
+                while (*longName == '-') { longName++; }
+                if (strcmp(longName, str) == 0) {
+                    return (int)i;
+                }
             }
-
-            i++;
         }
 
         return -1;
     }
-    
+
     inline bool IsOpt(const char* str) {
-        return (str[0] == '-') || (str[0] == '-' && str[1] == '-');
+        return str != NULL && str[0] == '-' && str[1] != '\0';
     }
 
     inline bool ExecOpt(SOptionInfo* opts, void* info, const char* current, SOptionInfo* opt, const char* exeName) {
-        if((strcmp(opt->shortName, "-h") == 0) || (strcmp(opt->longName, "--help") == 0)) {
+        if ((opt->shortName && strcmp(opt->shortName, "-h") == 0) ||
+            (opt->longName  && strcmp(opt->longName, "--help") == 0)) {
             PrintHelp(opts, exeName);
             exit(0);
         }
 
-        int numberTest = hlib::IsNumber(current);
-
-        if(numberTest == -1 && opt->argType == ARG_NUMBER) {
-            printf("ERROR: option [ %s / %s ] requires a '%s' argument, got NaN\n", opt->shortName, opt->longName, ArgString(opt->argType));
-            return false;
+        if (opt->argType == ARG_NONE) {
+            return opt->hook ? opt->hook(info, 0, 0.0, NULL) : true;
         }
 
-        if(numberTest != -1 && opt->argType == ARG_STRING) {
-            printf("ERROR: option [ %s / %s ] requires a '%s' argument, got number\n", opt->shortName, opt->longName, ArgString(opt->argType));
-            return false;
+        if (opt->argType == ARG_NUMBER) {
+            int numberTest = hlib::IsNumber(current);
+            if (numberTest == -1) {
+                printf("ERROR: option [ %s / %s ] requires a '%s' argument, got NaN\n",
+                       opt->shortName ? opt->shortName : "",
+                       opt->longName  ? opt->longName  : "",
+                       ArgString(opt->argType));
+                return false;
+            }
+            return opt->hook ? opt->hook(info, atoi(current), atof(current), current) : true;
         }
 
-        bool optResult = opt->hook(info, atoi(current), atof(current), current);
-        if(!optResult) {
-            return false;
-        }
-
-        return true;
+        return opt->hook ? opt->hook(info, 0, 0.0, current) : true;
     }
 
     bool ParseCMD(SOptionInfo* opts, void* info, int argc, char** argv) {
@@ -101,80 +98,79 @@ namespace bitum_ep {
             ARG_NONE
         };
 
-        if(argc == 1) {
+        if (argc <= 1) {
             return true;
         }
 
-        char pathSeparator = '/';       // for grown successful men
-
         const char* runPath = argv[0];
-        char* lastSlash = (char*)strrchr(runPath, pathSeparator);
+        const char* lastSlash = strrchr(runPath, '/');
 
-        #if defined(HLIB_WINDOWS)   
-            if(lastSlash == NULL) {
-                pathSeparator = '\\';   // for mentally challenged manchilds
-                lastSlash = strrchr(runPath, pathSeparator);
+        #if defined(HLIB_WINDOWS)
+            const char* lastBackslash = strrchr(runPath, '\\');
+            if (lastBackslash != NULL && (lastSlash == NULL || lastBackslash > lastSlash)) {
+                lastSlash = lastBackslash;
             }
         #endif
 
-        const char* myName = (lastSlash == NULL) ? runPath : lastSlash+1;
+        const char* myName = (lastSlash == NULL) ? runPath : lastSlash + 1;
 
-        char *current;
         int expect = ARG_NONE;
         SOptionInfo* current_option = NULL;
         bool optTerminated = true;
 
-        for(size_t i = 1; i < argc; i++) {
-            current = argv[i];
-            
-            if( IsOpt(current) && optTerminated ) {
-                if(expect != ARG_NONE) {    // we were expecting something but got another command instead
-                    printf("ERROR: option [ %s / %s ] expects '%s', but got another option\n", 
-                           current_option->shortName, current_option->longName, ArgString(current_option->argType));
+        for (int i = 1; i < argc; i++) {
+            const char* current = argv[i];
 
+            bool isNegativeNumberArg = (expect == ARG_NUMBER) && (hlib::IsNumber(current) != -1);
+
+            if (IsOpt(current) && !isNegativeNumberArg) {
+                if (!optTerminated && expect != ARG_NONE) {
+                    printf("ERROR: option [ %s / %s ] expects '%s', but got another option '%s'\n",
+                           current_option->shortName ? current_option->shortName : "",
+                           current_option->longName  ? current_option->longName  : "",
+                           ArgString(current_option->argType),
+                           current);
                     return false;
                 }
 
                 int opcode = FindOpt(opts, current);
-
-                if(opcode == -1) {
+                if (opcode == -1) {
                     printf("ERROR: unrecognized option '%s'. Check '%s --help'\n", current, myName);
                     return false;
                 }
 
+                current_option = (opcode == -2) ? &s_helpOpt : &opts[opcode];
+                expect = current_option->argType;
                 optTerminated = false;
 
-                if(opcode == -2) {
-                    current_option = &s_helpOpt;
-                } else {
-                    current_option = &opts[opcode];
-                }
-
-                expect = current_option->argType;
-
-                if(current_option->argType == ARG_NONE) {
-                    bool result = ExecOpt(opts, info, current, current_option, myName);
-                    if(!result) { return false; }
+                if (current_option->argType == ARG_NONE) {
+                    if (!ExecOpt(opts, info, current, current_option, myName)) {
+                        return false;
+                    }
                     optTerminated = true;
                 }
 
                 continue;
             }
 
-            if(expect == ARG_NONE) {
+            if (expect == ARG_NONE) {
                 printf("ERROR: Freestanding argument '%s'\n", current);
                 return false;
             }
 
-            bool result = ExecOpt(opts, info, current, current_option, myName);
-            if(!result) { return false; }
+            if (!ExecOpt(opts, info, current, current_option, myName)) {
+                return false;
+            }
             optTerminated = true;
             expect = ARG_NONE;
         }
 
-        if(!optTerminated && current_option->argType != ARG_NONE) {
+        if (!optTerminated && current_option != NULL && current_option->argType != ARG_NONE) {
             printf("ERROR: option [ %s / %s ] requires an argument '%s'\n",
-                   current_option->shortName, current_option->longName, ArgString(current_option->argType));
+                   current_option->shortName ? current_option->shortName : "",
+                   current_option->longName  ? current_option->longName  : "",
+                   ArgString(current_option->argType));
+            return false;
         }
 
         return true;

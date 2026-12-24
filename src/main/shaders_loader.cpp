@@ -8,12 +8,21 @@
 #include "CML.h"
 
 namespace bitum_ep {
-	inline const char* GetSource(cml::CObject pipe, const char* pipeName, const char* name) {
+	inline const char* GetSource(cml::CObject pipe, const char* pipeName, const char* name, bool mandatory) {
 		using namespace cml;
 		
 		CObject objSource = pipe[name];
-		if(!objSource || objSource.Class() != EObjectClass::String) {
-			g_epState.logger.Error("Field '%s.%s' is not a valid shader source.\nMissing or not a string", pipeName, name);
+		
+		if(!objSource) {
+			if(mandatory) {
+				g_epState.logger.Error("Mandatory shader '%s' is missing from the '%s' pipeline", name, pipeName);
+				exit(CODE_BAD_MANIFEST);
+			}
+			return NULL;
+		}
+		
+		if(objSource.Class() != EObjectClass::String) {
+			g_epState.logger.Error("Field '%s.%s' must be of string type", pipeName, name);
 			exit(CODE_BAD_MANIFEST);
 		}
 		
@@ -54,9 +63,9 @@ namespace bitum_ep {
 			const char* pipeName = shaders.IndexName(i);
 			CObject objPipe = shaders.Index(i);
 			
-			const char* vtx  = GetSource(objPipe, pipeName, "vertex");
-			const char* frag = GetSource(objPipe, pipeName, "fragment");
-			const char* geom = GetSource(objPipe, pipeName, "geometry");
+			const char* vtx  = GetSource(objPipe, pipeName, "vertex", true);
+			const char* frag = GetSource(objPipe, pipeName, "fragment", true);
+			const char* geom = GetSource(objPipe, pipeName, "geometry", false);
 			
 			using namespace bitum::render;
 			

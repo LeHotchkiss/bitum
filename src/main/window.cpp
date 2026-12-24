@@ -20,7 +20,7 @@ void hook_keyPressed(GLFWwindow *window, int key, int scancode, int action, int 
 }
 
 void hook_glfwError(int code, const char* desc) {
-    printf("GLFW error: [%d] %s\n", code, desc);
+    bitum_ep::g_epState.logger.Error("GLFW error: [%d] %s", code, desc);
     exit(bitum_ep::CODE_GLFW_FAILURE);
 }
 
@@ -59,13 +59,15 @@ void Print_GL_info() {
 
 namespace bitum_ep {
     bool InitVisualMode(int w, int h, const char* title, bool fullscreen) {
+		using namespace bitum_ep;
+		
         int code = glfwInit();
 
         if(!code) {
             const char* errorText;
             int err = glfwGetError(&errorText);
 
-            printf("ERROR: GLFW inititalization failed with code %d:\n%s\n", err, errorText);
+            g_epState.logger.Error("GLFW inititalization failed with code %d:\n%s", err, errorText);
             exit(CODE_GLFW_FAILURE);
         }
 
@@ -90,7 +92,7 @@ namespace bitum_ep {
 		if(wnd == NULL) {
 			const char* errorText;
             int err = glfwGetError(&errorText);
-			printf("Failed to create window: %s\n", errorText);
+			g_epState.logger.Error("Failed to create window: %s", errorText);
 		}
 		
 		g_glfw_state.window = wnd;
@@ -100,7 +102,7 @@ namespace bitum_ep {
         code = gladLoadGLLoader((GLADloadproc)glfwGetProcAddress);
         
         if(code == 0) {
-            printf("Failed to load OpenGL 4.0\n");
+            g_epState.logger.Error("Failed to load OpenGL 4.0");
             exit(CODE_GL_FAILURE);
         }
         
