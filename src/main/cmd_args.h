@@ -61,7 +61,7 @@ static bitum_ep::SOptionInfo g_optInfo[] = {
             SCommandArgs* data = (SCommandArgs*)state;
             
             if(iarg < 0) {
-                printf("ERROR: window dimensions can`t be negative\n");
+                bitum_ep::g_epState.logger.Error("CMD: Window dimensions can`t be negative");
                 return false;
             }
 
@@ -79,7 +79,7 @@ static bitum_ep::SOptionInfo g_optInfo[] = {
             SCommandArgs* data = (SCommandArgs*)state;
             
             if(iarg < 0) {
-                fprintf(stderr, "ERROR: window dimensions can`t be negative\n");
+                bitum_ep::g_epState.logger.Error("CMD: Window dimensions can`t be negative");
                 return false;
             }
 

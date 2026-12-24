@@ -14,6 +14,11 @@ using namespace bitum_ep;
 int main(int argc, char** argv) {
 	cml::SetFileCallback(bitum::FileOpen);
 	
+	g_epState.logger.AddStream(hlib::OutStream);
+	g_epState.logger.AddStreamFromFile("logs/main.log");
+	
+	g_epState.logger.Info("LOG START");
+	
     SCommandArgs data = {0};
     
     data.createWindow 	= true;
@@ -23,7 +28,7 @@ int main(int argc, char** argv) {
     bool status = ParseCMD(g_optInfo, &data, argc, argv);
 
     if(!status) {
-        LogMessage("ERROR: failed to parse command line options\n");
+		g_epState.logger.Error("Failed to parse CMD arguments");
         exit(1);
     }
     
@@ -36,11 +41,11 @@ int main(int argc, char** argv) {
 	g_epState.currentModule = btModule;
 	
 	bitum::SModuleInfo modInfo = btModule->GetInfo();
-	LogMessage("Loaded module '{}'\n", modInfo.name);
+	g_epState.logger.Info("Loaded module '%s'", modInfo.name);
     
 	int ret = g_epState.currentModule->Main(argc, argv);
 	if(ret != 0) {
-		LogMessage("Module Main() have failed with code {}\n", ret);
+		g_epState.logger.Error("Module Main() have failed with code %d", ret);
 		exit(ret);
 	}
 

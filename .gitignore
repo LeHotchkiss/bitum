@@ -5,4 +5,5 @@ static/*
 *.a
 *.so
 bitum.geany
+game/logs/*
 game/bin/*

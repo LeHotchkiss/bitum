@@ -26,7 +26,7 @@ namespace bitum_ep {
 		HlibDefer(&,
 			if(!ok) {
 				g_epState.moduleHandle.GetError(nameBuffer, sizeof(nameBuffer));
-				puts(nameBuffer);
+				g_epState.logger.Error("%s", nameBuffer);
 				g_epState.moduleHandle.Close();
 			}
 		);

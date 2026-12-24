@@ -13,7 +13,7 @@ namespace bitum_ep {
 		
 		CObject objSource = pipe[name];
 		if(!objSource || objSource.Class() != EObjectClass::String) {
-			LogMessage("ERROR: shader '{}.{}' is not a valid source\n", pipeName, name);
+			g_epState.logger.Error("Shader '%s.%s' is not a valid source", pipeName, name);
 			exit(CODE_BAD_MANIFEST);
 		}
 		
@@ -37,7 +37,7 @@ namespace bitum_ep {
 		if(code != ETextError::Ok) {
 			char buff[128];
 			parser.FormatError(code, buff, sizeof(buff));
-			LogMessage("{}\n", (const char*)buff);
+			g_epState.logger.Error("%s", (const char*)buff);
 			
 			exit(CODE_BAD_MANIFEST);
 		}
@@ -46,7 +46,7 @@ namespace bitum_ep {
 		
 		CObject shaders = root["bitum"]["shaders"];
 		if(!shaders || shaders.Class() != EObjectClass::Object) {
-			LogMessage("ERROR: table field bitum/shaders missing\n");
+			g_epState.logger.Error("Table field 'bitum/shaders' missing");
 			exit(CODE_BAD_MANIFEST);
 		}
 		
@@ -62,7 +62,7 @@ namespace bitum_ep {
 			
 			pipe_t pipeID = RegisterPipeline(pipeName, vtx, frag, geom);
 			if(pipeID < 0) {
-				LogMessage("Failed to load and compile shaders. See 'shaders.log' for details\n");
+				g_epState.logger.Error("Failed to load and compile shaders. See the render log for details");
 				exit(CODE_GL_FAILURE);
 			}
 		}

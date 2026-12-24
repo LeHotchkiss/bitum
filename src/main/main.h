@@ -8,6 +8,7 @@
 #include "hlib/Filesystem.h"
 
 #include "bitum/Module.h"
+#include "bitum/Logger.h"
 #include "containers/String.h"
 
 namespace bitum_ep {
@@ -29,31 +30,11 @@ namespace bitum_ep {
         CODE_BAD_MANIFEST
     };
     
-    class CLogger {
-		hlib::IFile* m_fp = NULL;
-		
-		public:
-			CLogger();
-			~CLogger();
-			
-			hlib::IFile* GetStream();
-	};
-    
     extern struct ep_state_t {
 		hlib::CDynLibrary moduleHandle;
 		bitum::IModule* currentModule = NULL;
-		CLogger logger;
+		bitum::CLogger logger;
 	} g_epState;
-	
-	/*
-		Logging
-	*/
-	
-	template <typename... args_t>
-	void LogMessage(const char* fmt, args_t&&... args) {
-		hlib::Print(fmt, (args_t&&)args...);
-		hlib::FPrint(g_epState.logger.GetStream(), fmt, (args_t&&)args...);
-	}
 	
     /* CMD arguments parsing */
 
