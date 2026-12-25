@@ -1,6 +1,7 @@
 #include <stdio.h>
 
 #include "bitum/Module.h"
+#include "bitum/Render.h"
 
 class CTestModule : public bitum::IModule {
 	bool m_shouldClose = false;
@@ -27,7 +28,13 @@ class CTestModule : public bitum::IModule {
 			return 0;
 		}
 		
-		bool OnTick() {return true;}
+		bool OnTick() {
+			using namespace bitum;
+			
+			render::DrawRect(Vec2f(20), Vec2f(300), {255,255,0,255});
+			
+			return true;
+		}
 };
 
 extern "C" {

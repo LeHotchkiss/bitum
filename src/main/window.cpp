@@ -8,6 +8,7 @@
 #include <assert.h>
 
 #include "bitum/Constants.h"
+#include "bitum/Render.h"
 
 static struct {
     GLFWwindow* window;
@@ -22,6 +23,16 @@ void hook_keyPressed(GLFWwindow *window, int key, int scancode, int action, int 
 void hook_glfwError(int code, const char* desc) {
     bitum_ep::g_epState.logger.Error("GLFW error: [%d] %s", code, desc);
     exit(bitum_ep::CODE_GLFW_FAILURE);
+}
+
+void hook_framebufferResize(GLFWwindow* window, int width, int height) {
+    if (width == 0 || height == 0) {
+        return;
+    }
+
+    glViewport(0, 0, width, height);
+    
+    bitum::render::SetScreenSize(width, height);
 }
 
 void Print_GL_info() {
@@ -109,18 +120,27 @@ namespace bitum_ep {
         Print_GL_info();
         
         LoadShaders();
+        
+        bitum::render::Init();
 
         glfwSetKeyCallback(g_glfw_state.window, hook_keyPressed);
+        glfwSetFramebufferSizeCallback(g_glfw_state.window, hook_framebufferResize);
+        
+        int fbW = 0, fbH = 0;
+        glfwGetFramebufferSize(g_glfw_state.window, &fbW, &fbH);
+		hook_framebufferResize(g_glfw_state.window, fbW, fbH);
+        
         while (!glfwWindowShouldClose(g_glfw_state.window)) {
             glfwPollEvents();
             
-            bool ret = g_epState.currentModule->OnTick();
+            glClearColor(0.3, 0.3, 0.3, 1.0);
+            glClear(GL_COLOR_BUFFER_BIT);
+          
+			bool ret = g_epState.currentModule->OnTick();
             if(!ret) {
 				glfwSetWindowShouldClose(g_glfw_state.window, GLFW_TRUE);
 			}
-
-            glClearColor(0.3, 0.3, 0.3, 1.0);
-            glClear(GL_COLOR_BUFFER_BIT);
+            
             glfwSwapBuffers(g_glfw_state.window);
         }
 

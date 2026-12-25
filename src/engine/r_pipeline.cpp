@@ -14,8 +14,9 @@ namespace bitum::render {
 	/*
 		A complete shading pipeline
 	*/
-	class CPipeline {		
+	class CPipeline {
 		UInt m_index = 0;
+		CBinTable<CString, Int> m_uniformCache;
 		
 		UInt CompileShader(const char* name, UInt type, const char* src) {
 			UInt idx = glCreateShader(type);
@@ -58,6 +59,8 @@ namespace bitum::render {
 			~CPipeline() = default;
 			
 			bool LoadShaders(const char* name, const char* vtx, const char* frag, const char* geom = NULL) {
+				m_uniformCache.Clear();
+				
 				if(m_index != 0) {
 					glDeleteProgram(m_index);
 					m_index = 0;
@@ -130,6 +133,19 @@ namespace bitum::render {
 			void Apply() {
 				glUseProgram(m_index);
 			}
+			
+			Int FindUniform(const char* name) {
+				Int* entry = m_uniformCache.At(name);
+				
+				if(entry != NULL) {
+					return *entry;
+				}
+				
+				Int loc = glGetUniformLocation(m_index, name);
+				m_uniformCache.Insert(name, loc);
+				
+				return loc;
+			}
 	};
 }
 
@@ -163,10 +179,16 @@ namespace bitum::render {
 	
 	bool SetActivePipeline(pipe_t idx) {		
 		g_pipelineHandler.activePipe = idx;
+		g_pipelineHandler.reg.Index(idx).Apply();
 		return true;
 	}
 	
 	pipe_t GetActivePipeline() {
 		return g_pipelineHandler.activePipe;
+	}
+	
+	Int GetUniformLocation(pipe_t idx, const char* name) {
+		CPipeline& pipeline = g_pipelineHandler.reg.Index(idx);
+		return pipeline.FindUniform(name);
 	}
 }

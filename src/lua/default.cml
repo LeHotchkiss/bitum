@@ -53,7 +53,7 @@ targets {
             "lutf8lib.c"    "lzio.c"
         ]
 
-        cc_args ["-O2" "-std=gnu99" "-Wall"]
+        cc_args ["-O2" "-std=gnu99" "-Wall" "-fPIC"]
 
         compiler "gcc"
 

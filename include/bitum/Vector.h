@@ -19,7 +19,8 @@ namespace bitum {
         public:
             CVector() = default;
 
-            constexpr CVector(num_t fill) {
+			template <typename other_num_t>
+            constexpr CVector(other_num_t fill) {
                 for( size_t i = 0; i < t_iLength; i++ ) {
                     m_aData[i] = fill;
                 }

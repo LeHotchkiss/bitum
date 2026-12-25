@@ -25,7 +25,7 @@ cbb {
 library_base {
 	concat "cbb.base"
 
-	class "static"
+	class "shared"
 	
 	# this is horrific, but, apparently, there is no other way of
 	# setting up submodule-based dependencies
@@ -71,7 +71,7 @@ library_base {
 
 	cc_args ["-std=c++17" "-fno-exceptions" "-fno-rtti"]
 
-	out "libbitum.a"
+	out "game/bin/libbitum.so"
 }
 
 main_base {
@@ -84,7 +84,7 @@ main_base {
 	depends_ex [
 		{
 			path "src/glfw/default.cml"
-			target "release_static"
+			target "release_shared"
 		}
 	]
 
@@ -107,16 +107,17 @@ main_base {
 	]
 	
 	link [
-		"libbitum.a"	"libhotch.a"
+		"libbitum.so"	"libhotch.a"
 		"libglad.a"		"libflac.a"
 		"liblua.a"		"libcml.a"
-		"libglfw.a"
+		"libglfw.a"		"libz.a"
 	]
 
 	cc_args ["-std=c++17" "-fno-exceptions" "-fno-rtti"]
+	ld_args ["-Wl,-rpath,'$ORIGIN/bin'"]
 
 	lib [
-		"game"		"src/lua"
+		"game/bin"	"src/lua"
 		"flac"		"cml-lang"
 		"src/glad"	"src/glfw"
 		"cml-lang/hotchlib"
@@ -138,7 +139,7 @@ targets {
 
         includes [ "src/glad" ]
 
-        cc_args ["-O2"]
+        cc_args ["-O2" "-fPIC"]
 
         out "src/glad/libglad.a"
     }

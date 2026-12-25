@@ -1,0 +1,68 @@
+#include "r_state.h"
+
+using namespace gl;
+
+namespace bitum::render {	
+	CRenderState g_rstate;
+	
+	bool Init() {
+		return g_rstate.Init();
+	}
+	
+	void SetScreenSize(unsigned x, unsigned y) {
+		g_rstate.m_screenSize = Vec2i(x,y);
+		g_rstate.m_invScreen = GLVec2f(2.0f / x, -2.0f / y);
+	}
+	
+	GLVec4f NormalizeColor(SColor clr) {
+		return GLVec4f(
+			clr.r / 255.0f,
+			clr.g / 255.0f,
+			clr.b / 255.0f,
+			clr.a / 255.0f
+		);
+	}
+	
+	void CRenderState::Deinit() {
+		if(m_wireVAO) {
+			
+		}
+		
+		if(m_wireVBO) {
+			
+		}
+	}
+
+	bool CRenderState::Init() {
+		bool result = true;
+		
+		/*result = bitum::assets::UploadDefaultTexture();
+		if(!result) {
+			this->Deinit();
+			return false;
+		}*/
+		
+		glGenVertexArrays(1, &m_wireVAO);
+		glGenBuffers(1, &m_wireVBO);
+		
+		glBindVertexArray(m_wireVAO);
+		glBindBuffer(GL_ARRAY_BUFFER, m_wireVBO);
+			glBufferData(GL_ARRAY_BUFFER, sizeof(m_rectMixMask), m_rectMixMask, GL_STATIC_DRAW);
+			
+			glEnableVertexAttribArray(0);
+			glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, sizeof(gl::Float)*2, (void*)0);
+			
+		glBindVertexArray(0);
+		glBindBuffer(GL_ARRAY_BUFFER, 0);
+		
+		return result;
+	}
+	
+	SBuffers CRenderState::GetBuffers(int type) {
+		switch (type) {
+			case BUFFER_WIREFRAME:		return {m_wireVAO, m_wireVBO};
+		}
+		
+		return {0,0};
+	}
+}

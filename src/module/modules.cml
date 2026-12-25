@@ -13,9 +13,27 @@ targets {
 		source [ "src/module/test/*.cpp" ]
 		includes [
 			"include" "include/bitum"
+			"src"
 			"cml-lang/hotchlib/src"
 			"cml-lang/hotchlib/include"
 			"module/test"
+		]
+		
+		lib [
+			"game/bin" 	"src/lua"
+			"flac"		"cml-lang"
+			"src/glad"	"src/glfw"
+			"cml-lang/hotchlib"
+			"."
+		]
+		
+		link [
+			"libhotch.a"
+			"libcml.a"
+			"libz.a"
+			"libglad.a"
+			
+			"libbitum.so"
 		]
 		
 		cc_args [ "-g3" ]

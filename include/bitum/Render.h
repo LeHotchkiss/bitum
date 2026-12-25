@@ -55,6 +55,8 @@ namespace bitum::render {
 	
 	bool SetActivePipeline(pipe_t idx);
 	pipe_t GetActivePipeline();
+	
+	gl::Int GetUniformLocation(pipe_t idx, const char* name);
 }
 
 // Uniforms
@@ -86,26 +88,41 @@ namespace bitum::render {
 namespace bitum::render {
 	using texture_t = int32_t;
 	
-	texture_t UploadTexture(const uint8_t* data, gl::Int w, gl::Int h, gl::Int channels);
+	enum class ETextureFormat : int {
+		Grayscale,
+		AlphaMask,
+		GrayscaleAlpha,
+		RGB,
+		RGBA
+	};
 	
-	unsigned GetTextureBlockIndex(texture_t idx);
+	texture_t UploadTexture(const uint8_t* data, gl::Int w, gl::Int h, ETextureFormat channels);
+}
+
+// Sprites
+namespace bitum::render {
+	using sprite_t = int32_t;
+	
+	
 }
 
 // Utility
 namespace bitum::render {
-	void SetScreenSize(unsigned, unsigned);
-	
-	Vec2f ScreenToPixels(Vec2f);
-	Vec2f PixelsToScreen(Vec2f);
-}
-
-// Render
-namespace bitum::render {	
 	struct SColor {
 		uint8_t r,g,b,a;
 	};
 	
-	void Init();
+	void SetScreenSize(unsigned, unsigned);
+	
+	Vec2f ScreenToPixels(Vec2f);
+	Vec2f PixelsToScreen(Vec2f);
+	
+	GLVec4f NormalizeColor(SColor);
+}
+
+// Render
+namespace bitum::render {	
+	bool Init();
 	
 	void SetBuffering(bool);
 	void SendBuffer();
