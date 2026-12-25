@@ -28,13 +28,13 @@ namespace bitum::render {
 			case ETextureFormat::AlphaMask:
 				internalFormat 	= GL_R8;
 				dataFormat		= GL_RED;
-				applyMask(GL_ONE, GL_ONE, GL_ONE, GL_ALPHA);
+				applyMask(GL_ONE, GL_ONE, GL_ONE, GL_RED);
 				break;
 				
 			case ETextureFormat::GrayscaleAlpha:
 				internalFormat 	= GL_RG8;
 				dataFormat		= GL_RG;
-				applyMask(GL_RED, GL_RED, GL_RED, GL_ALPHA);
+				applyMask(GL_RED, GL_RED, GL_RED, GL_GREEN);
 				break;
 				
 			case ETextureFormat::RGB:
@@ -66,6 +66,7 @@ namespace bitum::render {
 			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 			glTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_SWIZZLE_RGBA, colorMask);
 			
+			glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 			glTexImage2D(GL_TEXTURE_2D, 0, internalFormat, w, h, 0, dataFormat, GL_UNSIGNED_BYTE, (UByte*)data);
 		glBindTexture(GL_TEXTURE_2D, 0);
 		

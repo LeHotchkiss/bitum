@@ -42,6 +42,8 @@ namespace bitum::render {
 			return false;
 		}*/
 		
+		// ++ Wireframe ++
+		
 		glGenVertexArrays(1, &m_wireVAO);
 		glGenBuffers(1, &m_wireVBO);
 		
@@ -55,12 +57,17 @@ namespace bitum::render {
 		glBindVertexArray(0);
 		glBindBuffer(GL_ARRAY_BUFFER, 0);
 		
+		// ++ Empty VAO for circles ++
+		
+		glGenVertexArrays(1, &m_emptyVAO);
+		
 		return result;
 	}
 	
 	SBuffers CRenderState::GetBuffers(int type) {
 		switch (type) {
 			case BUFFER_WIREFRAME:		return {m_wireVAO, m_wireVBO};
+			case BUFFER_EMPTY:			return {m_emptyVAO, 0};
 		}
 		
 		return {0,0};

@@ -6,6 +6,7 @@
 
 namespace bitum::render {
 	enum {
+		BUFFER_EMPTY,
 		BUFFER_WIREFRAME
 	};
 	
@@ -20,6 +21,8 @@ namespace bitum::render {
 			1.0, 1.0,
 			0.0, 1.0
 		};
+		
+		gl::UInt m_emptyVAO = 0;
 		
 		// Wireframe
 		gl::UInt m_wireVAO = 0, m_wireVBO = 0; 

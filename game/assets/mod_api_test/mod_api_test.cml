@@ -1,0 +1,33 @@
+version 100
+
+bitum {
+	shaders {
+		wireframe {
+			vertex   @"shaders/wireframe.vtx"
+			fragment @"shaders/wireframe.frag"
+		}
+		
+		wireframe_circle {
+			vertex   @"shaders/circle.vtx"
+			fragment @"shaders/wireframe.frag"
+			geometry @"shaders/wireframe_circle.geom"
+		}
+
+		solid_circle {
+			concat "bitum.shaders.wireframe_circle"
+			
+			geometry @"shaders/solid_circle.geom"
+		}
+		
+		solid {
+			vertex   @"shaders/bezier4.vtx"
+			fragment @"shaders/bezier4.frag"
+		}
+	
+		bezier4 {
+			vertex   @"shaders/bezier4.vtx"
+			fragment @"shaders/bezier4.frag"
+			geometry @"shaders/bezier4.geom"
+		}
+	}
+}

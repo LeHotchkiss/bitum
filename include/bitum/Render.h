@@ -132,6 +132,9 @@ namespace bitum::render {
 	
 	void DrawRect(Vec2f pos1, Vec2f pos2, SColor color);
 	void DrawFilledRect(Vec2f pos1, Vec2f pos2, SColor color);
+	
+	void DrawCircle(Vec2f pos, float radius, SColor color);
+	void DrawFilledCircle(Vec2f pos, float radius, SColor color);
 }
 
 #endif

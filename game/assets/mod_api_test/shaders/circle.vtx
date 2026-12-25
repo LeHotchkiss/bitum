@@ -1,0 +1,11 @@
+#version 330 core
+
+uniform vec2 u_vCenter;
+uniform float u_fRadius;
+
+out float i_fRadius;
+
+void main() {
+	gl_Position = vec4(u_vCenter, 0.0, 1.0);
+	i_fRadius = u_fRadius;
+}
