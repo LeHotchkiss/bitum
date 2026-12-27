@@ -40,7 +40,7 @@ namespace bitum::render {
 		// buckets 64 -> 2048, 6 in total
 		bucket_t m_texArraysBuckets[7];
 		
-		texarray_t AddTextureArray(UInt idx, Int w, Int h, Int layers) {
+		texarray_t AddTextureArray(UInt idx, UInt w, UInt h, UInt layers) {
 			const Int side = bitum::math::Max(w, h);
 			
 			#define PUT(_bucket) 	m_texArraysBuckets[_bucket].PushBack({w, h, layers, idx});					\
@@ -83,7 +83,7 @@ namespace bitum::render {
 		public:
 			CTextureHandler() = default;
 			
-			texture_t UploadTexture(const uint8_t* data, Int w, Int h, ETextureFormat channels) {
+			texture_t UploadTexture(const uint8_t* data, UInt w, UInt h, ETextureFormat channels) {
 				if(!bitum::math::IsPOT(w) || !bitum::math::IsPOT(h)) {
 					return -1;
 				}
@@ -151,7 +151,7 @@ namespace bitum::render {
 				return m_textures.Length()-1;
 			}
 			
-			texarray_t CreateTextureArray(Int w, Int h, Int layers) {
+			texarray_t CreateTextureArray(UInt w, UInt h, UInt layers) {
 				if(!bitum::math::IsPOT(w) || !bitum::math::IsPOT(h)) {
 					return -1;
 				}
@@ -177,7 +177,7 @@ namespace bitum::render {
 				return this->AddTextureArray(idx, w, h, layers);
 			}
 			
-			bool UploadTextureLayer(texarray_t idx, Int layer, Int w, Int h, const uint8_t* data) {
+			bool UploadTextureLayer(texarray_t idx, UInt layer, UInt w, UInt h, const uint8_t* data) {
 				unsigned bucket, index;
 				
 				this->UnpackIndex(idx, bucket, index);
@@ -199,4 +199,16 @@ namespace bitum::render {
 	};
 	
 	static CTextureHandler g_texh;
+	
+	texture_t UploadTexture(const uint8_t* data, gl::UInt w, gl::UInt h, ETextureFormat channels) {
+		return g_texh.UploadTexture(data, w, h, channels);
+	}
+	
+	texarray_t CreateTextureArray(gl::UInt w, gl::UInt h, gl::UInt layers) {
+		return g_texh.CreateTextureArray(w, h, layers);
+	}
+	
+	void UploadTextureLayer(texarray_t array, gl::UInt layer, gl::UInt w, gl::UInt h, const uint8_t* data) {
+		g_texh.UploadTextureLayer(array, layer, w, h, data);
+	}
 }

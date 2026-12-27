@@ -84,7 +84,7 @@ main_base {
 	depends_ex [
 		{
 			path "src/glfw/default.cml"
-			target "release_shared"
+			target "release_static"
 		}
 	]
 

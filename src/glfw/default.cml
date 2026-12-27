@@ -73,6 +73,8 @@ targets {
 	release_static {
 		concat "glfw_base"
 		concat "unix"
+
+        cc_args ["-fPIC"]
 	
 		class "static"
 		out "libglfw.a"

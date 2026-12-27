@@ -97,10 +97,10 @@ namespace bitum::render {
 		RGBA
 	};
 	
-	texture_t UploadTexture(const uint8_t* data, gl::Int w, gl::Int h, ETextureFormat channels);
+	texture_t UploadTexture(const uint8_t* data, gl::UInt w, gl::UInt h, ETextureFormat channels);
 	
-	texture_array_t CreateTextureArray(gl::Int w, gl::Int h, gl::Int layers);
-	void UploadTextureLayer(texture_array_t array, gl::Int layer, )
+	texarray_t CreateTextureArray(gl::UInt w, gl::UInt h, gl::UInt layers);
+	void UploadTextureLayer(texarray_t array, gl::UInt layer, gl::UInt w, gl::UInt h, const uint8_t* data);
 }
 
 // Sprites
