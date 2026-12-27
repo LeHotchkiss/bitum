@@ -167,8 +167,8 @@ targets {
 			}
 		]
 		
-		cc_args ["-fsanitize=address" "-g3"]
-    }
+		cc_args ["-fsanitize=address" "-g3"] 	# GLWF+X11 pair leaks about ~64KB at the time
+    }											# program exits. ASAN yaps. (This is not me i promise).
 
     release_main {
         concat "main_base"

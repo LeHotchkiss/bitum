@@ -8,8 +8,11 @@
 
 using namespace gl;
 
-namespace bitum::render {
-	static bitum::CLogger g_shlog = CLogger("logs/shaders.log");
+namespace bitum::render {	
+	bitum::CLogger& ShaderLog() {
+		static bitum::CLogger s_shlog = CLogger("logs/shaders.log");
+		return s_shlog;
+	}
 	
 	/*
 		A complete shading pipeline
@@ -46,7 +49,7 @@ namespace bitum::render {
 					default:					shname = "0~0";	break;
 				}
 				
-				g_shlog.Error("%s shader from '%s':\n%s", shname, name, errMsg.String());
+				ShaderLog().Error("%s shader from '%s':\n%s", shname, name, errMsg.String());
 				
 				return 0;
 			}
@@ -119,7 +122,7 @@ namespace bitum::render {
 					
 					glGetProgramInfoLog(m_index, logLength, NULL, buffer.Pointer());
 					
-					g_shlog.Error("Failed to link pipeline '%s':\n%s", name, buffer.String());
+					ShaderLog().Error("Failed to link pipeline '%s':\n%s", name, buffer.String());
 					
 					glDeleteProgram(m_index);
 					m_index = 0;
@@ -150,10 +153,15 @@ namespace bitum::render {
 }
 
 namespace bitum::render {
-	struct {
+	struct SPipelineHandler {
 		pipe_t activePipe = 0;
 		bitum::CBinTable<bitum::CString, CPipeline> reg;
-	} g_pipelineHandler;
+	};
+	
+	SPipelineHandler& PipeHandler() {
+		static SPipelineHandler g_pipehandle;
+		return g_pipehandle;
+	}
 	
 	pipe_t RegisterPipeline(const char* name, const char* vtx, const char* frag, const char* geom) {
 		CPipeline pipe;
@@ -162,33 +170,33 @@ namespace bitum::render {
 			return -1;
 		}
 		
-		size_t index = g_pipelineHandler.reg.Insert(name, pipe);
+		size_t index = PipeHandler().reg.Insert(name, pipe);
 		
-		g_shlog.Info("Successfully loaded pipeline '%s' at index %ld", name, index);
+		ShaderLog().Info("Successfully loaded pipeline '%s' at index %ld", name, index);
 		
 		return (pipe_t)index;
 	}
 	
 	pipe_t GetPipelineIndex(const char* name) {
-		if(!g_pipelineHandler.reg.HasKey(name)) {
+		if(!PipeHandler().reg.HasKey(name)) {
 			return -1;
 		}
 		
-		return g_pipelineHandler.reg.FindIndex(name);
+		return PipeHandler().reg.FindIndex(name);
 	}
 	
 	bool SetActivePipeline(pipe_t idx) {		
-		g_pipelineHandler.activePipe = idx;
-		g_pipelineHandler.reg.Index(idx).Apply();
+		PipeHandler().activePipe = idx;
+		PipeHandler().reg.Index(idx).Apply();
 		return true;
 	}
 	
 	pipe_t GetActivePipeline() {
-		return g_pipelineHandler.activePipe;
+		return PipeHandler().activePipe;
 	}
 	
 	Int GetUniformLocation(pipe_t idx, const char* name) {
-		CPipeline& pipeline = g_pipelineHandler.reg.Index(idx);
+		CPipeline& pipeline = PipeHandler().reg.Index(idx);
 		return pipeline.FindUniform(name);
 	}
 }

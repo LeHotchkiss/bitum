@@ -29,8 +29,6 @@ void hook_framebufferResize(GLFWwindow* window, int width, int height) {
     if (width == 0 || height == 0) {
         return;
     }
-
-    glViewport(0, 0, width, height);
     
     bitum::render::SetScreenSize(width, height);
 }

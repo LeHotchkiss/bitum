@@ -3,15 +3,20 @@
 using namespace gl;
 
 namespace bitum::render {	
-	CRenderState g_rstate;
+	CRenderState& RenderState() {
+		static CRenderState s_rstate;
+		return s_rstate;
+	}
 	
 	bool Init() {
-		return g_rstate.Init();
+		return RenderState().Init();
 	}
 	
 	void SetScreenSize(unsigned x, unsigned y) {
-		g_rstate.m_screenSize = Vec2i(x,y);
-		g_rstate.m_invScreen = GLVec2f(2.0f / x, -2.0f / y);
+		RenderState().m_screenSize = Vec2i(x,y);
+		RenderState().m_invScreen = GLVec2f(2.0f / x, -2.0f / y);
+		
+		glViewport(0, 0, x, y);
 	}
 	
 	GLVec4f NormalizeColor(SColor clr) {

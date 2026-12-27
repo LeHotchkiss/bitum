@@ -87,7 +87,7 @@ namespace bitum::render {
 // Texture
 namespace bitum::render {
 	using texture_t = int32_t;
-	using texarray_t = uint32_t;
+	using texarray_t = int32_t;
 	
 	enum class ETextureFormat : int {
 		Grayscale,

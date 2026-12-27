@@ -38,8 +38,8 @@ namespace bitum::render {
 			
 			SBuffers GetBuffers(int type);
 	};
-	
-	extern CRenderState g_rstate;	
+
+	CRenderState& RenderState();
 }
 
 #endif

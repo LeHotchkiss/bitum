@@ -198,17 +198,20 @@ namespace bitum::render {
 			}
 	};
 	
-	static CTextureHandler g_texh;
+	CTextureHandler& TextureHandler() {
+		static CTextureHandler s_texh;
+		return s_texh;
+	}
 	
 	texture_t UploadTexture(const uint8_t* data, gl::UInt w, gl::UInt h, ETextureFormat channels) {
-		return g_texh.UploadTexture(data, w, h, channels);
+		return TextureHandler().UploadTexture(data, w, h, channels);
 	}
 	
 	texarray_t CreateTextureArray(gl::UInt w, gl::UInt h, gl::UInt layers) {
-		return g_texh.CreateTextureArray(w, h, layers);
+		return TextureHandler().CreateTextureArray(w, h, layers);
 	}
 	
 	void UploadTextureLayer(texarray_t array, gl::UInt layer, gl::UInt w, gl::UInt h, const uint8_t* data) {
-		g_texh.UploadTextureLayer(array, layer, w, h, data);
+		TextureHandler().UploadTextureLayer(array, layer, w, h, data);
 	}
 }
