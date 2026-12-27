@@ -10,12 +10,12 @@ namespace bitum::render {
 	}
 	
 	void DrawRect(Vec2f pos1, Vec2f pos2, SColor color) {
-		static pipe_t  	s_pipe 			= GetPipelineIndex("wireframe");
+		static pipe_t s_pipe = GetPipelineIndex("wireframe");
 		
 		SetActivePipeline(s_pipe);
 		
-		PushUniform(s_pipe, "u_vPos1", 		pos1);
-		PushUniform(s_pipe, "u_vPos2", 		pos2);
+		PushUniform(s_pipe, "u_vPos1", 		GLVec2f(pos1.x(), pos1.y()));
+		PushUniform(s_pipe, "u_vPos2", 		GLVec2f(pos2.x(), pos2.y()));
 		PushUniform(s_pipe, "u_vScreenInv", RenderState().m_invScreen);
 		PushUniform(s_pipe, "u_color", 		NormalizeColor(color));
 		
@@ -24,15 +24,15 @@ namespace bitum::render {
 		glBindVertexArray(0);
 	}
 	
-	void DrawCircleBase(Vec2f pos, float radius, SColor color, bool fill) {
+	inline void DrawCircleBase(Vec2f pos, float radius, SColor color, bool fill) {
 		static pipe_t s_wirePipe  = GetPipelineIndex("wireframe_circle");
 		static pipe_t s_solidPipe = GetPipelineIndex("solid_circle");
 
 		pipe_t pipe = fill ? s_solidPipe : s_wirePipe;
 		SetActivePipeline(pipe);
 
-		PushUniform(pipe, "u_vCenter",   	pos);
-		PushUniform(pipe, "u_fRadius",    	radius);
+		PushUniform(pipe, "u_vCenter",   	GLVec2f(pos.x(), pos.y()));
+		PushUniform(pipe, "u_fRadius",    	(Float)radius);
 		PushUniform(pipe, "u_color",      	NormalizeColor(color));
 		PushUniform(pipe, "u_vScreenInv", 	RenderState().m_invScreen);
 

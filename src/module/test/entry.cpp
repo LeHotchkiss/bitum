@@ -33,6 +33,7 @@ class CTestModule : public bitum::IModule {
 			
 			render::DrawRect(Vec2f(20), Vec2f(300), {255,255,0,255});
 			render::DrawFilledCircle(Vec2f(300), 150, {255,0,0,128});
+			render::DrawCircle(Vec2f(200), 50, {255,0,0,128});
 			
 			return true;
 		}

@@ -1,4 +1,5 @@
 #include "r_state.h"
+#include "src/font8x8/basic.h"
 
 using namespace gl;
 
@@ -37,15 +38,49 @@ namespace bitum::render {
 			
 		}
 	}
+	
+	bool CRenderState::LoadDefaultFont() {
+		uint8_t charBuffer[8][8];
+		
+		const unsigned start = 20; // space
+		
+		m_fontTexArray = CreateTextureArray(8, 8, 128 - start);
+		if(m_fontTexArray < 0) {
+			return false;
+		}
+		
+		unsigned layer = 0;
+		for(size_t cp = start; cp < 128; cp++) {
+			char* bitmap = font8x8_basic[cp];
+			
+			for (unsigned x = 0; x < 8; x++) {
+				for (unsigned y = 0; y < 8; y++) {
+					bool set = bitmap[x] & 1 << y;
+					charBuffer[y][x] = set ? 0xFF : 0x00;
+				}
+			}
+			
+			bool result = UploadTextureLayer(m_fontTexArray, layer, 8, 8, charBuffer);
+			if(!result) {
+				return false;
+			}
+			
+			layer++;
+		}
+		
+		return true;	
+	}
 
 	bool CRenderState::Init() {
 		bool result = true;
 		
-		/*result = bitum::assets::UploadDefaultTexture();
+		// Built-in font
+		
+		result = this->LoadDefaultFont();
 		if(!result) {
-			this->Deinit();
+			ShaderLog().Error("Failed to load default font. The engine shall perish now");
 			return false;
-		}*/
+		}
 		
 		// ++ Wireframe ++
 		

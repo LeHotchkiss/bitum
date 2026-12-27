@@ -37,6 +37,12 @@ namespace bitum::render {
 			} bytes;
 		};
 		
+		struct SSpriteIndexMask {
+			uint32_t sizeIndex		: 4;
+			uint32_t arrayIndex		: 14;
+			uint32_t handleIndex	: 14;
+		};
+		
 		// buckets 64 -> 2048, 6 in total
 		bucket_t m_texArraysBuckets[7];
 		
@@ -81,7 +87,13 @@ namespace bitum::render {
 		}
 		
 		public:
-			CTextureHandler() = default;
+			CTextureHandler() {
+				const size_t bucketsNum = sizeof(m_texArraysBuckets) / sizeof(*m_texArraysBuckets);
+				for(size_t i = 0; i < bucketsNum; i++) {
+					bucket_t& current = m_texArraysBuckets[i];
+					current.Reserve(4);
+				}
+			}
 			
 			texture_t UploadTexture(const uint8_t* data, UInt w, UInt h, ETextureFormat channels) {
 				if(!bitum::math::IsPOT(w) || !bitum::math::IsPOT(h)) {
@@ -196,6 +208,13 @@ namespace bitum::render {
 				
 				return true;
 			}
+			
+			sprite_t PushSprite(const char* bitmap, UInt w, UInt h) {
+				SSpriteIndexMask doohickey;
+				
+				unsigned sizeIndex, bucketIndex, glHandle;
+				texarray_t texArrayData;
+			}
 	};
 	
 	CTextureHandler& TextureHandler() {
@@ -213,5 +232,9 @@ namespace bitum::render {
 	
 	void UploadTextureLayer(texarray_t array, gl::UInt layer, gl::UInt w, gl::UInt h, const uint8_t* data) {
 		TextureHandler().UploadTextureLayer(array, layer, w, h, data);
+	}
+	
+	sprite_t UploadSprite(const char* bitmap, UInt w, UInt h) {
+		return TextureHandler().PushSprite(bitmap, w, h);
 	}
 }

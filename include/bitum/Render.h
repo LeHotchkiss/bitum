@@ -88,6 +88,7 @@ namespace bitum::render {
 namespace bitum::render {
 	using texture_t = int32_t;
 	using texarray_t = int32_t;
+	using sprite_t = int32_t;
 	
 	enum class ETextureFormat : int {
 		Grayscale,
@@ -101,13 +102,8 @@ namespace bitum::render {
 	
 	texarray_t CreateTextureArray(gl::UInt w, gl::UInt h, gl::UInt layers);
 	void UploadTextureLayer(texarray_t array, gl::UInt layer, gl::UInt w, gl::UInt h, const uint8_t* data);
-}
-
-// Sprites
-namespace bitum::render {
-	using sprite_t = int32_t;
 	
-	
+	sprite_t UploadSprite(const char* bitmap, gl::UInt w, gl::UInt h);
 }
 
 // Utility
