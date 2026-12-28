@@ -11,6 +11,32 @@ using namespace gl;
 								  colorMask[2] = _b;\
 								  colorMask[3] = _a;
 
+/*
+	Sprites are stored inside Texture2D arrays. There are 7 
+	of them, starting with 64x64 one, then 128, etc, up to 4096.
+	Images are differentiated by their largest side, e.g. the
+	128x1024 boober will get into 1024x1024 array.
+	
+	Every DrawSprite call goes to the cache, and then gets
+	rendered by one huge-ass batch with every other cached sprite
+	with the same size criteria. So about 5 to 6 draw calls per frame.
+	
+	sprite_t is a bitmask, because i want it to be the same number-based
+	handle like pipe_t and others. Every index is artificially incremented
+	by 1 to make value 0 the error one, since the int type is unsigned:
+	
+		+ sizeIndex, 4 bits
+			The index of the size array
+			
+		+ arrayIndex, 14 bits
+			The index of the OpenGL Texture2D array inside the
+			previous one
+			
+		+ layerIndex, 14 bits
+			Layer number inside the Texture2D array. The actual
+			sprite location. Finally.
+*/
+
 namespace bitum::render {
 	struct STexture {
 		UInt handle = 0;
@@ -43,7 +69,7 @@ namespace bitum::render {
 			uint32_t handleIndex	: 14;
 		};
 		
-		// buckets 64 -> 2048, 6 in total
+		// buckets 64 -> 4096, 7 in total
 		bucket_t m_texArraysBuckets[7];
 		
 		texarray_t AddTextureArray(UInt idx, UInt w, UInt h, UInt layers) {
