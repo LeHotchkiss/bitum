@@ -6,6 +6,9 @@
 #include "bitum/Vector.h"
 #include "containers/String.h"
 
+#define DECLARE_HANDLE(_name)\
+	using _name = bitum::render::detail::Handle<struct _name##_tag, int32_t>
+
 namespace gl {
 	#include "glad/glad.h"
 	
@@ -36,12 +39,61 @@ namespace bitum::render {
 	using GLVec4i = bitum::CVector<gl::Int, 4>;
 }
 
+namespace bitum::render::detail {
+	template <typename tag_t, typename value_t>
+	struct Handle {
+		using this_t = Handle<tag_t, value_t>;
+		
+		value_t id = -1;
+		
+		template <typename int_t>
+		constexpr bool operator>(int_t x) const {
+			return id > x;
+		}
+		
+		template <typename int_t>
+		constexpr bool operator<(int_t x) const {
+			return id < x;
+		}
+		
+		template <typename int_t>
+		constexpr bool operator==(int_t x) const {
+			return id == x;
+		}
+		
+		template <typename int_t>
+		constexpr bool operator!=(int_t x) const {
+			return id != x;
+		}
+		
+		constexpr bool operator>(this_t x) const {
+			return id > x.id;
+		}
+		
+		constexpr bool operator<(this_t x) const {
+			return id < x.id;
+		}
+		
+		constexpr bool operator==(this_t x) const {
+			return id == x.id;
+		}
+		
+		constexpr bool operator!=(this_t x) const {
+			return id != x.id;
+		}
+		
+		constexpr explicit operator bool() const {
+			return id >= 0;
+		}
+	};
+}
+
 // Shader pipes
 namespace bitum::render {	
 	/*
 		A handle for a Bitum rendering pipeline
 	*/
-	using pipe_t = int32_t;
+	DECLARE_HANDLE(pipe_t);
 	
 	/*
 		Register a named pipeline and get it`s handle
@@ -84,11 +136,11 @@ namespace bitum::render {
 	void PushUniformArray(gl::Int, GLVec4i*, size_t);
 }
 
-// Texture
-namespace bitum::render {
-	using texture_t = int32_t;
-	using texarray_t = int32_t;
-	using sprite_t = int32_t;
+// Textures stuff
+namespace bitum::render {	
+	DECLARE_HANDLE(texture_t);
+	DECLARE_HANDLE(texarray_t);
+	DECLARE_HANDLE(sprite_t);
 	
 	enum class ETextureFormat : int {
 		Grayscale,
@@ -98,12 +150,20 @@ namespace bitum::render {
 		RGBA
 	};
 	
-	texture_t UploadTexture(const uint8_t* data, gl::UInt w, gl::UInt h, ETextureFormat channels);
+	struct STextureArray2D {
+		gl::UInt width, height;
+		gl::UInt layers;
+		ETextureFormat format;
+		gl::UInt handle;
+	};
 	
-	texarray_t CreateTextureArray(gl::UInt w, gl::UInt h, gl::UInt layers);
-	void UploadTextureLayer(texarray_t array, gl::UInt layer, gl::UInt w, gl::UInt h, const uint8_t* data);
+	texarray_t CreateTextureArray(gl::UInt w, gl::UInt h, gl::UInt layers, ETextureFormat texFormat);
+	int PushTexture(texarray_t id, gl::UInt w, gl::UInt h, const uint8_t* bitmap);
 	
-	sprite_t UploadSprite(const char* bitmap, gl::UInt w, gl::UInt h);
+	void GetTextureArrayInfo(texarray_t id, STextureArray2D& data);
+	
+	texture_t CreateTexture(const uint8_t* bitmap, gl::UInt w, gl::UInt h, ETextureFormat texFormat);
+	sprite_t CreateSprite(const char* bitmap, gl::UInt w, gl::UInt h);
 }
 
 // Utility
@@ -135,6 +195,10 @@ namespace bitum::render {
 	
 	void DrawCircle(Vec2f pos, float radius, SColor color);
 	void DrawFilledCircle(Vec2f pos, float radius, SColor color);
+	
+	void DrawSimpleText(const char* text, Vec2f pos, float scale, SColor color);
 }
+
+#undef DECLARE_HANDLE
 
 #endif

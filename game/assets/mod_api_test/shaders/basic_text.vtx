@@ -1,0 +1,20 @@
+#version 330 core
+
+layout (location = 0) in vec4 aGlyphRect;
+layout (location = 1) in float aLayer;
+
+uniform vec2 u_screenSize;
+
+out vec3 vTexCoord;
+
+void main() {
+    vec2 corner = vec2(gl_VertexID & 1, (gl_VertexID >> 1) & 1);
+    
+    vec2 pixelPos = aGlyphRect.xy + corner * aGlyphRect.zw;
+
+    vec2 ndc = (pixelPos / u_screenSize) * 2.0 - 1.0;
+    ndc.y = -ndc.y;
+    
+    gl_Position = vec4(ndc, 0.0, 1.0);
+    vTexCoord = vec3(corner, aLayer);
+}

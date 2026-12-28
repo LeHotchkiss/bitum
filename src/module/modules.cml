@@ -11,6 +11,7 @@ targets {
 		class "shared"
 		
 		source [ "src/module/test/*.cpp" ]
+		
 		includes [
 			"include" "include/bitum"
 			"src"

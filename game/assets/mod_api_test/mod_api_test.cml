@@ -29,5 +29,10 @@ bitum {
 			fragment @"shaders/bezier4.frag"
 			geometry @"shaders/bezier4.geom"
 		}
+		
+		basic_text {
+			vertex   @"shaders/basic_text.vtx"
+			fragment @"shaders/basic_text.frag"
+		}
 	}
 }

@@ -48,4 +48,66 @@ namespace bitum::render {
 	void DrawFilledCircle(Vec2f pos, float radius, SColor color) {
 		DrawCircleBase(pos, radius, color, true);
 	}
+	
+	void DrawSimpleText(const char* text, Vec2f pos, float scale, SColor color) {
+		glEnable(GL_BLEND);
+		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+		
+		static pipe_t s_pipe = GetPipelineIndex("basic_text");
+		SetActivePipeline(s_pipe);
+		
+		const Vec2i screen = RenderState().m_screenSize;
+		PushUniform(s_pipe, "u_screenSize", 	GLVec2f((Float)screen.x(), (Float)screen.y()));
+		PushUniform(s_pipe, "u_color", 		NormalizeColor(color));
+		PushUniform(s_pipe, "u_fontArray",	0);
+		
+		STextureArray2D texInfo;
+		GetTextureArrayInfo(RenderState().m_fontTexArray, texInfo);
+		
+		glActiveTexture(GL_TEXTURE0);
+		glBindTexture(GL_TEXTURE_2D_ARRAY, texInfo.handle);
+			
+		SGlyphInstance instances[1024];
+		size_t count = 0;
+
+		const float glyphW = 8.0f * scale;
+		const float glyphH = 8.0f * scale;
+		float cursorX = pos.x();
+		float cursorY = pos.y();
+
+		for (const char* p = text; *p && count < 1024; ++p) {
+			unsigned char ch = (unsigned char)(*p);
+
+			if (ch == '\n') {
+				cursorX = pos.x();
+				cursorY += glyphH + 2.0f * scale;
+				continue;
+			}
+
+			if (ch < 32 || ch >= 128) {
+				ch = '?';
+			}
+
+			count++;
+			instances[count] = {
+				cursorX,
+				cursorY,
+				glyphW,
+				glyphH,
+				(Float)(ch - 32)
+			};
+
+			cursorX += glyphW;
+		}
+
+		if (count == 0) { return; }
+
+		glBindVertexArray(RenderState().m_primTextVAO);
+			glBindBuffer(GL_ARRAY_BUFFER, RenderState().m_primTextVBO);
+			glBufferSubData(GL_ARRAY_BUFFER, 0, count * sizeof(SGlyphInstance), instances);
+
+			glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 4, (GLsizei)count);
+		glBindVertexArray(0);
+	}
+
 }

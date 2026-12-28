@@ -2,6 +2,7 @@
 #define BITUM_RENDER_STATE_H
 
 #include "bitum/Render.h"
+#include "bitum/Logger.h"
 #include "containers/Array.h"
 
 #include "default_texture.h"
@@ -21,7 +22,12 @@ namespace bitum::render {
 		gl::Float scale_x, scale_y;
 		gl::Float rotation;
 		gl::UInt texID;
-		SColor colorAddon;
+		GLVec4f color;
+	};
+	
+	struct SGlyphInstance {
+		gl::Float x, y, w, h;
+		gl::Float layer;
 	};
 	
 	class CRenderState {
@@ -32,8 +38,6 @@ namespace bitum::render {
 			0.0, 1.0
 		};
 		
-		texarray_t m_fontTexArray = -1;
-		
 		gl::UInt m_emptyVAO = 0;
 		
 		// Wireframe
@@ -43,6 +47,9 @@ namespace bitum::render {
 			Vec2i m_screenSize;
 			GLVec2f m_invScreen;
 			bool m_buffering;
+			
+			texarray_t m_fontTexArray;
+			gl::UInt m_primTextVAO = 0, m_primTextVBO = 0;
 			
 			CArray<SSprite> m_spriteBuffer;
 		
@@ -57,6 +64,7 @@ namespace bitum::render {
 	};
 
 	CRenderState& RenderState();
+	bitum::CLogger& ShaderLog();
 }
 
 #endif

@@ -119,7 +119,10 @@ namespace bitum_ep {
         
         LoadShaders();
         
-        bitum::render::Init();
+        if(!bitum::render::Init()) {
+			g_epState.logger.Error("Failed to initialize rendering. See shader.log for details");
+			return false;
+		}
 
         glfwSetKeyCallback(g_glfw_state.window, hook_keyPressed);
         glfwSetFramebufferSizeCallback(g_glfw_state.window, hook_framebufferResize);
@@ -131,7 +134,7 @@ namespace bitum_ep {
         while (!glfwWindowShouldClose(g_glfw_state.window)) {
             glfwPollEvents();
             
-            glClearColor(0.3, 0.3, 0.3, 1.0);
+            glClearColor(0.0, 0.0, 0.0, 1.0);
             glClear(GL_COLOR_BUFFER_BIT);
           
 			bool ret = g_epState.currentModule->OnTick();

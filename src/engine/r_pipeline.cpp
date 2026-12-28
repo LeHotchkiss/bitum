@@ -154,7 +154,7 @@ namespace bitum::render {
 
 namespace bitum::render {
 	struct SPipelineHandler {
-		pipe_t activePipe = 0;
+		pipe_t activePipe;
 		bitum::CBinTable<bitum::CString, CPipeline> reg;
 	};
 	
@@ -167,27 +167,31 @@ namespace bitum::render {
 		CPipeline pipe;
 		bool result = pipe.LoadShaders(name, vtx, frag, geom);
 		if(!result) {
-			return -1;
+			return pipe_t{-1};
 		}
 		
 		size_t index = PipeHandler().reg.Insert(name, pipe);
 		
 		ShaderLog().Info("Successfully loaded pipeline '%s' at index %ld", name, index);
 		
-		return (pipe_t)index;
+		pipe_t out; out.id = index;
+		
+		return out;
 	}
 	
 	pipe_t GetPipelineIndex(const char* name) {
 		if(!PipeHandler().reg.HasKey(name)) {
-			return -1;
+			return pipe_t{-1};
 		}
 		
-		return PipeHandler().reg.FindIndex(name);
+		pipe_t out;
+		out.id = PipeHandler().reg.FindIndex(name);
+		return out;
 	}
 	
 	bool SetActivePipeline(pipe_t idx) {		
 		PipeHandler().activePipe = idx;
-		PipeHandler().reg.Index(idx).Apply();
+		PipeHandler().reg.Index(idx.id).Apply();
 		return true;
 	}
 	
@@ -196,7 +200,7 @@ namespace bitum::render {
 	}
 	
 	Int GetUniformLocation(pipe_t idx, const char* name) {
-		CPipeline& pipeline = PipeHandler().reg.Index(idx);
+		CPipeline& pipeline = PipeHandler().reg.Index(idx.id);
 		return pipeline.FindUniform(name);
 	}
 }

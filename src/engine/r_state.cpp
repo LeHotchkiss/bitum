@@ -1,9 +1,9 @@
 #include "r_state.h"
-#include "src/font8x8/basic.h"
+#include "engine/font8x8/basic.h"
 
 using namespace gl;
 
-namespace bitum::render {	
+namespace bitum::render {
 	CRenderState& RenderState() {
 		static CRenderState s_rstate;
 		return s_rstate;
@@ -42,26 +42,44 @@ namespace bitum::render {
 	bool CRenderState::LoadDefaultFont() {
 		uint8_t charBuffer[8][8];
 		
-		const unsigned start = 20; // space
+		glGenVertexArrays(1, &m_primTextVAO);
+		glGenBuffers(1, &m_primTextVBO);
 		
-		m_fontTexArray = CreateTextureArray(8, 8, 128 - start);
+		glBindVertexArray(m_primTextVAO);
+		glBindBuffer(GL_ARRAY_BUFFER, m_primTextVBO);
+			
+			glBufferData(GL_ARRAY_BUFFER, sizeof(SGlyphInstance)*1024, NULL, GL_DYNAMIC_DRAW);
+			
+			glEnableVertexAttribArray(0);
+			glVertexAttribPointer(0, 4, GL_FLOAT, GL_FALSE, sizeof(SGlyphInstance), (void*)offsetof(SGlyphInstance, x));
+			glVertexAttribDivisor(0, 1);
+			
+			glEnableVertexAttribArray(1);
+			glVertexAttribPointer(1, 1, GL_FLOAT, GL_FALSE, sizeof(SGlyphInstance), (void*)offsetof(SGlyphInstance, layer));
+			glVertexAttribDivisor(1, 1);
+			
+		glBindVertexArray(0);
+		
+		const unsigned start = 32; // space
+		
+		m_fontTexArray = CreateTextureArray(8, 8, 128 - start, ETextureFormat::AlphaMask);
 		if(m_fontTexArray < 0) {
 			return false;
 		}
 		
 		unsigned layer = 0;
 		for(size_t cp = start; cp < 128; cp++) {
-			char* bitmap = font8x8_basic[cp];
+			unsigned char* bitmap = font8x8_basic[cp];
 			
 			for (unsigned x = 0; x < 8; x++) {
 				for (unsigned y = 0; y < 8; y++) {
-					bool set = bitmap[x] & 1 << y;
+					bool set = (bitmap[y] & (1u << x)) != 0;
 					charBuffer[y][x] = set ? 0xFF : 0x00;
 				}
 			}
 			
-			bool result = UploadTextureLayer(m_fontTexArray, layer, 8, 8, charBuffer);
-			if(!result) {
+			int result = PushTexture(m_fontTexArray, 8, 8, (const uint8_t*)charBuffer);
+			if(result < 0) {
 				return false;
 			}
 			

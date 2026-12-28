@@ -17,15 +17,15 @@ namespace bitum::assets {
 		0x52, 0x94, 0xA4, 0x00, 0x52, 0x94, 0xA4, 0x00, 0x72, 0xDC, 0xA4, 0x00, 0x00, 0x00, 0x00, 0x00
 	};
 	
-	static unsigned g_defaultTextureHandle = 0;
+	static bitum::render::texture_t g_defaultTextureHandle;
 	
 	bool UploadDefaultTexture() {
 		using namespace bitum::render;
-		g_defaultTextureHandle = UploadTexture(bitmap, 32, 32, ETextureFormat::Grayscale);
+		g_defaultTextureHandle = CreateTexture(bitmap, 32, 32, ETextureFormat::Grayscale);
 		return g_defaultTextureHandle != 0;
 	}
 	
 	unsigned GetDefaultTextureHandle() {
-		return (unsigned)g_defaultTextureHandle;
+		return (unsigned)g_defaultTextureHandle.id;
 	}
 }
