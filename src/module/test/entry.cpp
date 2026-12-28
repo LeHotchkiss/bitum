@@ -2,9 +2,12 @@
 
 #include "bitum/Module.h"
 #include "bitum/Render.h"
+#include "bitum/Filesystem.h"
 
-class CTestModule : public bitum::IModule {
-	bool m_shouldClose = false;
+#include "containers/String.h"
+
+class CTestModule : public bitum::IModule {	
+	bitum::CString m_text;
 	
 	public:
 		bitum::SModuleInfo GetInfo() {
@@ -17,6 +20,19 @@ class CTestModule : public bitum::IModule {
 	
 		int Main(int argc, char** argv) {
 			puts("Hello from module!");
+			
+			using namespace bitum;
+			
+			hlib::IFile* fp = FileOpen("assets/default.cml", hlib::EFileMode::Read);
+			if(!fp) {
+				return -1;
+			}
+			
+			hlib::SFileInfo info = fp->GetInfo();
+			m_text.Resize(info.size);
+					
+			fp->Read(m_text.Pointer(), info.size);
+			
 			return 0;
 		}
 		
@@ -35,7 +51,7 @@ class CTestModule : public bitum::IModule {
 			//render::DrawFilledCircle(Vec2f(300), 150, {255,0,0,128});
 			render::DrawCircle(Vec2f(200), 50, {255,0,0,128});
 			
-			render::DrawSimpleText("hello world!\nnewline!\n1234567890", Vec2f(350), 5.0f, {255,255,0,255});
+			render::DrawSimpleText(m_text.String(), Vec2f(10), 1.0f, {255,255,0,255});
 			
 			return true;
 		}

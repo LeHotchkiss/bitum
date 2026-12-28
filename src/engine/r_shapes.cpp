@@ -87,8 +87,7 @@ namespace bitum::render {
 			if (ch < 32 || ch >= 128) {
 				ch = '?';
 			}
-
-			count++;
+			
 			instances[count] = {
 				cursorX,
 				cursorY,
@@ -96,6 +95,8 @@ namespace bitum::render {
 				glyphH,
 				(Float)(ch - 32)
 			};
+			
+			count++;
 
 			cursorX += glyphW;
 		}
