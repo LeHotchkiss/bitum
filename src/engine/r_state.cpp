@@ -48,7 +48,7 @@ namespace bitum::render {
 		glBindVertexArray(m_primTextVAO);
 		glBindBuffer(GL_ARRAY_BUFFER, m_primTextVBO);
 			
-			glBufferData(GL_ARRAY_BUFFER, sizeof(SGlyphInstance)*1024, NULL, GL_DYNAMIC_DRAW);
+			glBufferData(GL_ARRAY_BUFFER, sizeof(SGlyphInstance)*DEBUG_TEXT_BUFFER_SIZE, NULL, GL_DYNAMIC_DRAW);
 			
 			glEnableVertexAttribArray(0);
 			glVertexAttribPointer(0, 4, GL_FLOAT, GL_FALSE, sizeof(SGlyphInstance), (void*)offsetof(SGlyphInstance, x));
@@ -129,5 +129,9 @@ namespace bitum::render {
 		}
 		
 		return {0,0};
+	}
+	
+	Vec2i GetScreenSize() {
+		return RenderState().m_screenSize;
 	}
 }

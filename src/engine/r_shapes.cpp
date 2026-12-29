@@ -9,13 +9,18 @@ namespace bitum::render {
 		PushUniform(GetUniformLocation(pipeID, name), data);
 	}
 	
+	// Bitum vector -> OpenGL vector, for safety
+	inline GLVec2f Bt2GL(Vec2f v) {
+		return GLVec2f(v.x(), v.y());
+	}
+	
 	void DrawRect(Vec2f pos1, Vec2f pos2, SColor color) {
 		static pipe_t s_pipe = GetPipelineIndex("wireframe");
 		
 		SetActivePipeline(s_pipe);
 		
-		PushUniform(s_pipe, "u_vPos1", 		GLVec2f(pos1.x(), pos1.y()));
-		PushUniform(s_pipe, "u_vPos2", 		GLVec2f(pos2.x(), pos2.y()));
+		PushUniform(s_pipe, "u_vPos1", 		Bt2GL(pos1));
+		PushUniform(s_pipe, "u_vPos2", 		Bt2GL(pos2));
 		PushUniform(s_pipe, "u_vScreenInv", RenderState().m_invScreen);
 		PushUniform(s_pipe, "u_color", 		NormalizeColor(color));
 		
@@ -31,7 +36,7 @@ namespace bitum::render {
 		pipe_t pipe = fill ? s_solidPipe : s_wirePipe;
 		SetActivePipeline(pipe);
 
-		PushUniform(pipe, "u_vCenter",   	GLVec2f(pos.x(), pos.y()));
+		PushUniform(pipe, "u_vCenter",   	Bt2GL(pos));
 		PushUniform(pipe, "u_fRadius",    	(Float)radius);
 		PushUniform(pipe, "u_color",      	NormalizeColor(color));
 		PushUniform(pipe, "u_vScreenInv", 	RenderState().m_invScreen);
@@ -49,7 +54,7 @@ namespace bitum::render {
 		DrawCircleBase(pos, radius, color, true);
 	}
 	
-	void DrawSimpleText(const char* text, Vec2f pos, float scale, SColor color) {
+	void DrawSimpleText(const char* text, Vec2f pos, float scale, SColor color) {		
 		glEnable(GL_BLEND);
 		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 		
@@ -57,9 +62,10 @@ namespace bitum::render {
 		SetActivePipeline(s_pipe);
 		
 		const Vec2i screen = RenderState().m_screenSize;
-		PushUniform(s_pipe, "u_screenSize", 	GLVec2f((Float)screen.x(), (Float)screen.y()));
-		PushUniform(s_pipe, "u_color", 		NormalizeColor(color));
-		PushUniform(s_pipe, "u_fontArray",	0);
+		
+		PushUniform(s_pipe, "u_screenSize", 	Bt2GL(screen));
+		PushUniform(s_pipe, "u_color", 			NormalizeColor(color));
+		PushUniform(s_pipe, "u_fontArray",		0);
 		
 		STextureArray2D texInfo;
 		GetTextureArrayInfo(RenderState().m_fontTexArray, texInfo);
@@ -67,7 +73,7 @@ namespace bitum::render {
 		glActiveTexture(GL_TEXTURE0);
 		glBindTexture(GL_TEXTURE_2D_ARRAY, texInfo.handle);
 			
-		SGlyphInstance instances[1024];
+		static SGlyphInstance instances[DEBUG_TEXT_BUFFER_SIZE];
 		size_t count = 0;
 
 		const float glyphW = 8.0f * scale;
@@ -75,12 +81,17 @@ namespace bitum::render {
 		float cursorX = pos.x();
 		float cursorY = pos.y();
 
-		for (const char* p = text; *p && count < 1024; ++p) {
+		for (const char* p = text; *p && count < DEBUG_TEXT_BUFFER_SIZE; ++p) {
 			unsigned char ch = (unsigned char)(*p);
 
 			if (ch == '\n') {
 				cursorX = pos.x();
 				cursorY += glyphH + 2.0f * scale;
+				continue;
+			}
+			
+			if(ch == '\t') {
+				cursorX += glyphW*4.0f;
 				continue;
 			}
 
@@ -110,5 +121,4 @@ namespace bitum::render {
 			glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 4, (GLsizei)count);
 		glBindVertexArray(0);
 	}
-
 }

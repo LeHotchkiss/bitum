@@ -8,6 +8,8 @@
 #include "default_texture.h"
 
 namespace bitum::render {
+	constexpr unsigned DEBUG_TEXT_BUFFER_SIZE = 2049;
+	
 	enum {
 		BUFFER_EMPTY,
 		BUFFER_WIREFRAME

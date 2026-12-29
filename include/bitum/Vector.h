@@ -5,7 +5,7 @@
 #include <stdint.h>
 #include <math.h>
 
-#include "Constants.h"
+#include "bitum/Constants.h"
 
 namespace bitum {
     template <typename num_t, size_t t_iLength>
@@ -17,7 +17,20 @@ namespace bitum {
         using this_t = CVector<num_t, t_iLength>;
 
         public:
-            CVector() = default;
+            constexpr CVector() = default;
+            
+            constexpr CVector(const num_t (&data)[t_iLength]) {
+				for (size_t i = 0; i < t_iLength; i++) {
+					m_aData[i] = data[i];
+				}
+			}
+
+			template <typename other_num_t>
+			constexpr CVector(CVector<other_num_t, t_iLength> other) {
+				for(size_t i = 0; i < t_iLength; i++) {
+					m_aData[i] = (num_t)other[i];
+				}
+			}
 
 			template <typename other_num_t>
             constexpr CVector(other_num_t fill) {

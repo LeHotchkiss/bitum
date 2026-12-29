@@ -6,6 +6,8 @@
 
 #include "containers/String.h"
 
+#include "bitum/Matrix.h"
+
 class CTestModule : public bitum::IModule {	
 	bitum::CString m_text;
 	
@@ -49,9 +51,18 @@ class CTestModule : public bitum::IModule {
 			
 			//render::DrawRect(Vec2f(20), Vec2f(300), {255,255,0,255});
 			//render::DrawFilledCircle(Vec2f(300), 150, {255,0,0,128});
-			render::DrawCircle(Vec2f(200), 50, {255,0,0,128});
+			//render::DrawCircle(Vec2f(200), 50, {255,0,0,128});
 			
 			render::DrawSimpleText(m_text.String(), Vec2f(10), 1.0f, {255,255,0,255});
+			
+			Mat2f test(
+				1, 2,
+				3, 4
+			);
+			
+			Vec2f col0 = test[0];
+			
+			Mat2f test2 = Mat2f(52);
 			
 			return true;
 		}

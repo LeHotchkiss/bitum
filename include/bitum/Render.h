@@ -173,6 +173,7 @@ namespace bitum::render {
 	};
 	
 	void SetScreenSize(unsigned, unsigned);
+	Vec2i GetScreenSize();
 	
 	Vec2f ScreenToPixels(Vec2f);
 	Vec2f PixelsToScreen(Vec2f);
@@ -196,6 +197,10 @@ namespace bitum::render {
 	void DrawCircle(Vec2f pos, float radius, SColor color);
 	void DrawFilledCircle(Vec2f pos, float radius, SColor color);
 	
+	/*
+		Primitive text rendering for debugging.
+		Only supports ASCII strings up to 1024 characters long
+	*/
 	void DrawSimpleText(const char* text, Vec2f pos, float scale, SColor color);
 }
 
