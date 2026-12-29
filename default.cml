@@ -69,7 +69,12 @@ library_base {
 		"src/lua" "flac"
 	]
 
-	cc_args ["-std=c++17" "-fno-exceptions" "-fno-rtti"]
+	cc_args [
+		"-std=c++17"
+		"-fno-exceptions"
+		"-fno-rtti"
+		"-ffinite-math-only"
+	]
 
 	out "game/bin/libbitum.so"
 }

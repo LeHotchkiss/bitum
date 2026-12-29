@@ -48,16 +48,16 @@ namespace bitum {
 			}
 		}
 		
+		template <typename lambda_t>
+		constexpr void ForEach(lambda_t callback) const {
+			for(size_t i = 0; i < t_size*t_size; i++) {
+				callback(i, m_aData[i / t_size][i % t_size]);
+			}
+		}
+		
 		public:
 			constexpr CMatrix() = default;
 			constexpr CMatrix(const this_t& other) = default;
-			
-			template <typename other_num_t>
-			constexpr CMatrix(other_num_t filler) {
-				for(size_t i = 0; i < t_size*t_size; i++) {
-					m_aData[i / t_size][i % t_size] = (num_t)filler;
-				}
-			}
 			
 			template <typename other_num_t, typename... args_t>
 			constexpr CMatrix(other_num_t first, args_t... args) {
@@ -105,16 +105,56 @@ namespace bitum {
 			explicit operator CMatrix<other_num_t, t_size>() const {
 				return CMatrix<other_num_t, t_size>(*this);
 			}
-			
-			constexpr const this_t& operator+(const this_t& other) const {
+
+			constexpr this_t operator+(const this_t& other) const {
 				this_t out;
-				
-				this->ForEach([&](size_t i, num_t& current){
+				this->ForEach([&](size_t i, const num_t& current){
 					out.Data()[i] = current + other.Data()[i];
 				});
-				
 				return out;
 			}
+			
+			constexpr this_t operator-(const this_t& other) const {
+				this_t out;
+				this->ForEach([&](size_t i, const num_t& current){
+					out.Data()[i] = current - other.Data()[i];
+				});
+				return out;
+			}
+
+			constexpr this_t& operator+=(const this_t& other) {
+				this->ForEach([&](size_t i, num_t& current){
+					current += other.Data()[i];
+				});
+				return *this;
+			}
+			
+			constexpr this_t& operator-=(const this_t& other) {
+				this->ForEach([&](size_t i, num_t& current){
+					current -= other.Data()[i];
+				});
+				return *this;
+			}
+			
+			template <typename other_num_t>
+			constexpr this_t operator*(other_num_t x) const {
+				this_t out;
+				this->ForEach([&](size_t i, const num_t& current){
+					out.Data()[i] = current * (num_t)x;
+				});
+				return out;
+			}
+			
+			template <typename other_num_t>
+			constexpr this_t operator/(other_num_t x) const {
+				this_t out;
+				this->ForEach([&](size_t i, const num_t& current){
+					out.Data()[i] = current / ((num_t)x + EPSILON);
+				});
+				return out;
+			}
+			
+			
 	};
 	
 	using Mat2f = CMatrix<float_t, 2>;

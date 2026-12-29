@@ -53,7 +53,7 @@ class CTestModule : public bitum::IModule {
 			//render::DrawFilledCircle(Vec2f(300), 150, {255,0,0,128});
 			//render::DrawCircle(Vec2f(200), 50, {255,0,0,128});
 			
-			render::DrawSimpleText(m_text.String(), Vec2f(10), 1.0f, {255,255,0,255});
+			render::DrawSimpleText(m_text.String(), Vec2f(10), 2.0f, {255,255,0,255});
 			
 			Mat2f test(
 				1, 2,
@@ -62,7 +62,7 @@ class CTestModule : public bitum::IModule {
 			
 			Vec2f col0 = test[0];
 			
-			Mat2f test2 = Mat2f(52);
+			Mat2f test3 = Mat2f(test);
 			
 			return true;
 		}

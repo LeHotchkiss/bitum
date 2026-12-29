@@ -8,11 +8,6 @@
 
 using namespace gl;
 
-#define applyMask(_r, _g, _b, _a) colorMask[0] = _r;\
-								  colorMask[1] = _g;\
-								  colorMask[2] = _b;\
-								  colorMask[3] = _a;
-
 namespace bitum::render {
 	struct STexture {
 		UInt handle = 0;
